@@ -72,7 +72,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R54 | Forwarding of the BAN account is the member's choice | Proposed | From the call | R48 | |
 | R55 | Sign in with Google, with the BAN account | Proposed | From the call | R48, R9a | |
 | R56 | Only what is needed at sign-up | Proposed | From the call | R50, R52 | |
-| R57 | A test environment for acceptance testing | Proposed | From the call | a Google Cloud project with billing; BAN's Stripe test keys | |
+| R57 | A test environment for acceptance testing | Agreed | From the call | a Google Cloud project with billing; BAN's Stripe test keys | |
 
 
 ## The problem
@@ -411,7 +411,7 @@ Depends on Phase 1 (the fields to show) and Phase 2 (a group's meetings are even
 
 ### From the stakeholders' call (proposed, 2026-12-23)
 
-From the call of the BAN IT team with the BAN president, BAN's first president (who set up most of BAN's current tools) and an advisor, 2026-12-23. All **Proposed**: nobody builds them until the text is agreed and the BAN president signs off. Some change requirements that are already built, or move items out of "Later" below; each says which. R54 and R55 assume R48 and R49 (the @bestalumni.net account and the Google Groups sync), also proposed.
+From the call of the BAN IT team with the BAN president, BAN's first president (who set up most of BAN's current tools) and an advisor, 2026-12-23. All **Proposed**, except R57, which is **Agreed**: nobody builds the others until the text is agreed and the BAN president signs off. Some change requirements that are already built, or move items out of "Later" below; each says which. R54 and R55 assume R48 and R49 (the @bestalumni.net account and the Google Groups sync), also proposed.
 
 **Assumption:** every member gets a @bestalumni.net account (R48), and chooses whether its mail is forwarded to their personal email (R54). If the board later decides on less, R54 and R55 fall away; nothing else here depends on them.
 
@@ -462,6 +462,7 @@ From the call of the BAN IT team with the BAN president, BAN's first president (
   - Done when: an application with only the needed fields is accepted; location and birthday can be added later in My Account.
 
 - **R57. A test environment for acceptance testing** (call, 2026-12-23). Before go-live, every change can be tried end to end in a test copy of the platform, separate from the live one: its own address, its own database, Stripe test mode, and emails only to Mailpit or the team's test addresses.
+  - **Agreed**, 2026-12-27: confirmed by the BAN president, by message, as long as it costs nothing.
   - It holds synthetic people only. Real member data never goes into it (AGENTS.md).
   - The test with real data is a rehearsal on the live platform before it opens: the import (R23) with sending off (R22), checked by the board, then sending on.
   - Open: the call also asked for real data in the test copy if necessary. That needs its own decision: a second copy to protect, a GDPR purpose, and a change to AGENTS.md.
