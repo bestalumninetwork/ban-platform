@@ -2,7 +2,7 @@
 
 Every requirement of the platform, the MVP and production, in one place. The architecture decisions behind them, with their trade-offs, are in [ADR.md](ADR.md). The [README](../README.md) is the short overview, and [AGENTS.md](../AGENTS.md) holds the rules for agents.
 
-Owner: Andrei Panainte. Older code comments and migrations that say "README, R…" mean the requirement of that number in this file.
+Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges is in [AGENTS.md](../AGENTS.md). Older code comments and migrations that say "README, R…" mean the requirement of that number in this file.
 
 ## Rules for this file
 

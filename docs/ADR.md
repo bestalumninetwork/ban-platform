@@ -27,9 +27,9 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-014 | Account deletion empties the person and keeps payments | Accepted | R13, R19 |
 | ADR-015 | The import takes only what the platform needs and contacts nobody | Accepted | R23 |
 | ADR-022 | A scheduled read keeps the demo database awake | Accepted | demo |
-| ADR-024 | End-to-end tests run on demand only | Accepted | all |
+| ADR-024 | End-to-end tests run on demand only | Accepted; who asks for them superseded by ADR-034 | all |
 | ADR-025 | The database keeps the last admin; admins are granted by a service-role function | Accepted | R9, R42 |
-| ADR-026 | Dependabot keeps dependencies up to date | Accepted | all |
+| ADR-026 | Dependabot keeps dependencies up to date | Accepted; who merges its pull requests superseded by ADR-034 | all |
 | ADR-030 | Claude Code enforces the rules that have no exceptions | Accepted | all |
 | ADR-016 | Names stored as first name and surname | Accepted | R26 |
 | ADR-017 | Admin pages find a person by ID, not email | Accepted | R31 |
@@ -44,6 +44,7 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-031 | Google accounts and groups managed by a limited service account | Proposed | R48, R49 |
 | ADR-032 | Supabase stays for the database and sign-in; everything else on Google | Proposed | go-live, R48, R54, R55, R57 |
 | ADR-033 | The test environment is a second copy on free plans | Proposed | R57 |
+| ADR-034 | Marco can merge and ask for end-to-end tests | Accepted | all |
 
 ## Accepted decisions
 
@@ -278,6 +279,13 @@ Proposed, 2026-12-23. For R57.
 - **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used. Until then the demo stays as it is.
 - **Real data never goes in.** The test with real data is a rehearsal on the live platform before it opens (R57). That keeps one copy of the members' data to protect, not two.
 - **Trade-off:** €0 and no real data at risk, but the test copy can lag behind the live one in size, and a paused project costs a few minutes before testing.
+
+### ADR-034. Marco can merge and ask for end-to-end tests
+
+Accepted, 2026-12-27, with pull request 94, which Andrei merged. Supersedes two points of ADR-024 and ADR-026; the rest of both stays.
+- **Why:** BAN owns the repo and Marco leads new development, but both decisions still left these steps to one person.
+- **Decision:** Marco or Andrei asks for the end-to-end tests (ADR-024). Marco or Andrei merges Dependabot's pull requests (ADR-026); they are sensitive, so a named approver approves them first. The rules are in AGENTS.md, "Git".
+- **Trade-off:** work no longer waits for one person to merge, but a sensitive change still waits for an approver, and today Andrei is the only one.
 
 ### ADR-027. The board mock-up sets the visual design, in plain CSS
 
