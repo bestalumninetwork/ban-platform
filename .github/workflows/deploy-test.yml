@@ -1,0 +1,74 @@
+name: Deploy to the test environment
+
+# Puts main on the test environment (docs/PRD.md, R57; docs/deploy.md, "Test
+# environment"). Off until the repository variables GCP_PROJECT_ID and
+# GCP_WORKLOAD_PROVIDER are set: without them the job is skipped.
+#
+# No key is stored in GitHub. Google trusts this repository's main branch
+# directly (workload identity), and the deploy account has rights only on the
+# image store and the test service. The service's settings and keys live in
+# Google; this workflow neither reads nor changes them.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-test
+
+env:
+  REGION: europe-west1
+  SERVICE: ban-test
+
+jobs:
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != '' && vars.GCP_WORKLOAD_PROVIDER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: |
+          image="$REGION-docker.pkg.dev/$PROJECT/ban-platform/app:$GITHUB_SHA"
+          docker build --tag "$image" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      # After the build, so nothing the build runs can use the Google sign-in.
+      - name: Sign in to Google Cloud
+        # v3.1.0, by commit: this step gets access to BAN's Google Cloud.
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_PROVIDER }}
+          service_account: ban-deploy@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+
+      - name: Push the image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker push "$IMAGE"
+
+      - name: Put it on the test service
+        run: |
+          gcloud run services update "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" --quiet
+
+      # The form opens, and the webhook refuses an unsigned call. A 500 there
+      # means that a setting or a key is missing.
+      - name: Check that it answers
+        run: |
+          url="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
+          form="$(curl --silent --output /dev/null --max-time 60 --write-out '%{http_code}' "$url/apply")"
+          webhook="$(curl --silent --output /dev/null --max-time 60 --write-out '%{http_code}' --request POST --header 'stripe-signature: none' --data '{}' "$url/api/stripe/webhook")"
+          echo "/apply answered $form, the unsigned webhook call $webhook."
+          [ "$form" = 200 ] && [ "$webhook" = 400 ]

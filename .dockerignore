@@ -1,0 +1,14 @@
+# Only what the build needs goes into the image. Keys and real data never do
+# (AGENTS.md, Data): .env.local would otherwise be read by the build.
+**
+!app/
+!lib/
+!public/
+!next.config.ts
+!next.d.ts
+!package.json
+!package-lock.json
+!proxy.ts
+!tsconfig.json
+**/.env*
+**/*.test.ts
