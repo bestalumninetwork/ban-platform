@@ -1,6 +1,6 @@
 # Test cases
 
-Which tests check each Built or Agreed requirement in [PRD.md](PRD.md), and the manual cases that testers run on the demo where automation doesn't fit. Proposed and Deferred requirements get test cases when Andrei agrees them. When a requirement or a test changes, update its row here in the same pull request.
+Which tests check each Built or Agreed requirement in [PRD.md](PRD.md), and the manual cases that testers run on the demo where automation doesn't fit. Proposed and Deferred requirements get test cases when they are Agreed. When a requirement or a test changes, update its row here in the same pull request.
 
 - **Automated:** `npm test` (unit tests, `lib/*.test.ts`, `app/**/*.test.ts`) and `npm run test:db` (`lib/*.db.test.ts`, on the local Supabase stack). File names below drop the `lib/` prefix.
 - **Manual:** the cases under [Manual cases](#manual-cases), run on `https://ban-platform.vercel.app` with Stripe test card 4242 4242 4242 4242. Each case is also an end-to-end test in `e2e/` on the local stack, run only on demand (`npm run test:e2e` or the "End-to-end tests" workflow; [ADR-024](ADR.md#adr-024-end-to-end-tests-run-on-demand-only)).

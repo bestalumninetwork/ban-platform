@@ -271,7 +271,7 @@ How BAN's current statuses map, for the import (R23):
 
 ## Production requirements
 
-From the board testers' feedback (Andrei's notes, 2026-12-18). Phase 1 (R26 to R33) was **Agreed** (Andrei, 2026-12-18) and is built; in Phase 1b, R44 and R45 are **Agreed** (Andrei, 2026-12-19) and R43 and R46 too (Andrei, 2026-12-20, "let's finish Phase 1"); all four are built. The rest are **Proposed**, and nobody builds them until Andrei agrees the text. They come in phases, by what each depends on. Phase 1 needs nothing from anyone else. Items that need an API, an account or a board decision are under "Later" below, except R48 and R49, which are specified.
+From the board testers' feedback (Andrei's notes, 2026-12-18). Phase 1 (R26 to R33) was **Agreed** (Andrei, 2026-12-18) and is built; in Phase 1b, R44 and R45 are **Agreed** (Andrei, 2026-12-19) and R43 and R46 too (Andrei, 2026-12-20, "let's finish Phase 1"); all four are built. The rest are **Proposed**, and nobody builds them until they are Agreed. They come in phases, by what each depends on. Phase 1 needs nothing from anyone else. Items that need an API, an account or a board decision are under "Later" below, except R48 and R49, which are specified.
 
 Every requirement that adds personal data also covers the data download and account deletion (R13). The import (R23) does not change: it reads none of the new fields, and imported members fill them in themselves.
 
@@ -481,7 +481,7 @@ Not numbered until they are specified.
 
 ## Milestones
 
-The MVP was built in these milestones, all merged. Their full plans and "Done when" lists are in the git history of README.md (before PR 51) and in each pull request; the tests in the repo are the lasting record. The production phases become milestones M8 onwards once Andrei agrees their requirements.
+The MVP was built in these milestones, all merged. Their full plans and "Done when" lists are in the git history of README.md (before PR 51) and in each pull request; the tests in the repo are the lasting record. The production phases become milestones M8 onwards once their requirements are Agreed.
 
 | Milestone | What it built | Requirements | Merged |
 |---|---|---|---|
@@ -501,7 +501,7 @@ The MVP was built in these milestones, all merged. Their full plans and "Done wh
 - More real emails (the outbox ones are sent since R22): renewal reminder before the end date (now proposed as R53), a monthly digest to the board of who joined and who left.
 - Inviting new BEST alumni to join as soon as they become alumni, only with their consent.
 - A free guest level and a LinkedIn sync. Events are now proposed as R34 to R36.
-- Visual design: the board mock-up is adopted (Andrei, 2026-12-19; ADR-027). Its screens are rebuilt in steps; where it differs from a requirement here, this file wins until Andrei changes it.
+- Visual design: the board mock-up is adopted (Andrei, 2026-12-19; ADR-027). Its screens are rebuilt in steps; where it differs from a requirement here, this file wins until the requirement changes.
 - Going live: BAN's Stripe account and live mode, domain and hosting. The sign-in fix (M7) is built.
 - A note for the BAN board on where the platform stands and what it must decide: [docs/go-live-decisions.md](go-live-decisions.md). The technical steps to go live are in [docs/deploy.md](deploy.md), "Going live".
 
