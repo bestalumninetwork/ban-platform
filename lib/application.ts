@@ -1,5 +1,5 @@
-// Rules for the public application form (R1). The database checks the same
-// shape again in submit_application.
+// Rules for the public application form (R1). The database checks the shape
+// again in submit_application, but less strictly for email addresses.
 
 import { validateLocationBirthday, type LocationBirthday } from "./location-birthday";
 
