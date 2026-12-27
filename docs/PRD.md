@@ -56,14 +56,14 @@ Owner: Andrei Panainte. Older code comments and migrations that say "README, Râ€
 | R38 | Members directory | Proposed | Phase 3 | R27, R37 | |
 | R39 | Interest groups | Proposed | Phase 3 | R37, R35 | |
 | R40 | Channels overview for admins | Proposed | Phase 3 | R30, R39 | |
-| R41 | Keep personal data only as long as needed | Proposed | Phase 1 | R13; the board agrees the periods | R48 (proposed) |
+| R41 | Keep personal data only as long as needed | Proposed | Phase 1 | R13; the board agrees the periods | R48, R51 (proposed) |
 | R42 | Never without an admin | Built | Phase 1, PR 69 | R9, R21 | |
 | R43 | Payment failed: update your card | Built | Phase 1b | R5, R14 | |
 | R44 | Cash and waived payments | Built | Phase 1b | R6, R21 | |
 | R45 | Sign-in code in the same email | Built | Phase 1b | R7, R9a | |
 | R46 | Posts from the board | Built | Phase 1b | R21, R29 | |
 | R47 | Limits on the application form | Built | Security review | R1, R3 | |
-| R48 | A @bestalumni.net account for every member | Proposed | After the hosting move | R41; admin rights on BAN's Google Workspace | |
+| R48 | A @bestalumni.net account for every member | Proposed | After the hosting move | R41; admin rights on BAN's Google Workspace | R54 (proposed) |
 | R49 | Google Groups kept in sync | Proposed | After the hosting move | R11, R18, R48; rights on BAN's Google Groups | |
 | R50 | Proof of BEST, three ways | Proposed | From the call | R1, R4, R33 | |
 | R51 | Vouching by three BAN members | Proposed | From the call | R50, R22 | |
@@ -429,7 +429,7 @@ From the call of the BAN IT team with the BAN president, BAN's first president (
   - The review queue shows each voucher as not found, asked, confirmed or declined. A voucher who is not found or does not answer is shown to the admin, who can ask the applicant for another.
   - The vouchers see only the applicant's name and their answer to "How are you connected?". The page an applicant sees never says whether a voucher is a member (as R3).
   - Asking is limited per application and per voucher, so the form can't be used to send email to members (as R47).
-  - Open: after how many days does an unanswered request count as no answer? Can the board accept one voucher, or override, when the Statutes say three? Does this need the directory (R38), as "Later" said? This proposal says no: matching is done by the platform, and the applicant sees nothing.
+  - Open: after how many days does an unanswered request count as no answer? Can the board accept one voucher, or override, when the Statutes say three? Does this need the directory (R38), as "Later" said? This proposal says no: matching is done by the platform, and the applicant sees nothing. How long are the vouchers' names and contact details kept (R41 has no period for them), and are the vouchers told that the platform holds them? Some are not members, and none typed them in: BAN's GDPR person decides.
   - Done when: no request goes out before an admin presses the button; a voucher is matched only by email or number, and only an active member is asked; each answer shows in the review queue; a confirmed voucher can't confirm twice; the applicant's pages never show whether a voucher is a member; the limits hold.
 
 - **R52. Card saved when applying, charged on approval** (call, 2026-12-23). Moves it out of "Later". Changes R5: the separate Pay step after acceptance goes, and with it most "accepted but never paid" people.
@@ -516,7 +516,7 @@ The MVP was built in these milestones, all merged. Their full plans and "Done wh
 | Where the BAN website and domain are hosted, and whether it can send email | the BAN president | going live, real emails |
 | Which mailing list "Added to ML" in the members list means, and the real list names | the board | the lists and the to-do (R11, R18) |
 | The permissions matrix (who may see what) | the BAN secretary | who becomes admin |
-| Rights to manage member accounts and groups in BAN's Google Workspace, and the number of accounts its plan allows | the BAN president and the Workspace admin | BAN accounts and mailing lists (R48, R49) |
+| Rights to manage member accounts and groups in BAN's Google Workspace, and the number of accounts its plan allows (up to 2,000, but new nonprofit accounts start at 300) | the BAN president and the Workspace admin | BAN accounts and mailing lists (R48, R49) |
 | Whether BEST's member database has an API or an export | someone technical at BEST | the automatic membership check |
 | Who in BAN is responsible for GDPR | the board | consent texts, data retention (R41) |
 | How long payment records must be kept, and under which country's law | the BAN treasurer | data retention (R41) |
