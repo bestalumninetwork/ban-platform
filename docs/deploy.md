@@ -151,7 +151,7 @@ In order, once the board has answered the questions in [go-live-decisions.md](go
 | 5 | Google Cloud Run under BAN's Workspace: container and deploy workflow, secrets in Secret Manager, CPU always allocated so emails sent after the answer (sign-in links, outbox) still go out | Workspace admin, agent |
 | 6 | `members.bestalumni.net` pointed at Cloud Run; `NEXT_PUBLIC_SITE_URL` set to it | Whoever manages the DNS |
 | 7 | Email sender: a BAN Workspace mailbox, SPF, DKIM and DMARC checked; its SMTP settings on Cloud Run | Workspace admin |
-| 8 | The check before go-live: a named approver checks the platform as a whole and approves it in a pull request (AGENTS.md, "Git"). Nothing below starts before that | Andrei |
+| 8 | The check before go-live: a named approver checks the platform as a whole and approves it in a pull request (AGENTS.md, "Git"). No live Stripe key and no real member before that; the list clean-up (step 10) needn't wait | Andrei |
 | 9 | BAN's Stripe account in live mode: `npm run stripe:setup` with the live key (product, the €10 `ban_yearly` price in EUR, the Customer Portal); webhook `https://members.bestalumni.net/api/stripe/webhook` for `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed` and `customer.subscription.deleted`; live key and signing secret on Cloud Run | Stripe admin of the board |
 | 10 | Members list cleaned up: duplicate member numbers and emails, Active members whose end date has passed | Secretary, treasurer |
 | 11 | Import the real members (dry run first, then `--write`), then link their Stripe subscriptions and past payments; check the counts against the list; then `npm run admin:grant` for at least two board members (R42, "Admins" above) | Andrei |

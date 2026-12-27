@@ -292,7 +292,7 @@ Accepted, 2026-12-27, with pull request 94, which Andrei merged. Supersedes two 
 
 Accepted, with the pull request that adds it, which needs Andrei's approval. Supersedes "they are sensitive, so a named approver approves them first" in ADR-034 and "Changing it needs Andrei's OK" in ADR-006.
 - **Why:** until go-live the platform holds only synthetic people and test payments, so most mistakes can be undone. Holding every sensitive change for one person slows the work more than it protects.
-- **Decision:** the approver is asked to review each sensitive change and may object, but the merge doesn't wait. The rules and checks themselves, and anything that acts on BAN's real accounts, web address, members or live Stripe, still need the approval. Before go-live a named approver checks the platform as a whole, and from then on every sensitive change needs the approval again. The rules are in AGENTS.md, "Git".
+- **Decision:** the approver is asked to review each sensitive change and may object, but the merge doesn't wait. The rules and checks themselves, and anything that acts on BAN's real Google Workspace accounts, web address, members or live Stripe, still need the approval. Before go-live a named approver checks the platform as a whole, and from then on every sensitive change needs the approval again. The rules are in AGENTS.md, "Git".
 - **Trade-off:** a mistake in payments, sign-in or access can reach `main` and the test environment before a person has read it. The independent agent review, the tests and the check before go-live are there to catch it; the later that check comes, the more there is to read at once.
 
 ### ADR-027. The board mock-up sets the visual design, in plain CSS
