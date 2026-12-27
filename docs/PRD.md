@@ -73,6 +73,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R55 | Sign in with Google, with the BAN account | Proposed | From the call | R48, R9a | |
 | R56 | Only what is needed at sign-up | Proposed | From the call | R50, R52 | |
 | R57 | A test environment for acceptance testing | Agreed | From the call | a Google Cloud project with billing; BAN's Stripe test keys | |
+| R58 | A backup and a practised restore | Proposed | Go-live | R57; a place in BAN's Google Workspace for the copies | |
 
 
 ## The problem
@@ -467,6 +468,18 @@ From the call of the BAN IT team with the BAN president, BAN's first president (
   - The test with real data is a rehearsal on the live platform before it opens: the import (R23) with sending off (R22), checked by the board, then sending on.
   - Open: the call also asked for real data in the test copy if necessary. That needs its own decision: a second copy to protect, a GDPR purpose, and a change to AGENTS.md.
   - Done when: a change merged to `main` can be tried in the test environment before it reaches the live one; the live platform is updated only with a version already tried in the test environment; the test environment has no real person in it; a payment there reaches only Stripe test mode.
+
+- **R58. A backup and a practised restore** (Marco, 2026-12-27; before real data goes in). If the live database is lost or damaged, BAN gets its members and payments back from its own copy.
+  - **Every night** a copy of the live database is made automatically: everything the platform needs to run again, the sign-in accounts included.
+  - The copy is encrypted and kept in a place BAN owns, outside the database provider, so losing that account doesn't lose the copy too. How is in ADR-021.
+  - **Old copies are deleted** after 30 days, so someone who was deleted (R13, R41) is gone from the copies too by then.
+  - **A missed copy is noticed:** if the last good copy is more than 2 days old, the people who run the platform get an email.
+  - **The restore is practised** with synthetic people before real data goes in, and once a year after that, following written steps that someone other than their author can follow.
+  - After a real restore, deletions made since the copy are done again before members can sign in, and payments made since then are brought back from Stripe (ADR-012).
+  - The test environment (R57) needs no backup: it is rebuilt from the seed.
+  - It uses only what is free. If the board later pays for the database (ADR-032), the provider's own daily backups come on top.
+  - Open: is 30 days right (BAN's GDPR person)? Which two people at BAN hold the key that opens the copies?
+  - Done when: a copy is made every night with nobody doing anything; it can't be read without the key; copies older than 30 days are gone; a missed copy sends the email; a restore from a copy into an empty database gives the same people, memberships and payments, and a member can sign in to it.
 
 ### Later: needs an account, an API or a board decision
 
