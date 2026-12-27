@@ -7,7 +7,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 ## Rules for this file
 
 - **What, not how.** This file says what the platform does. How it is built, and why, is in [ADR.md](ADR.md). Neither repeats the other; they point to each other by number.
-- **Numbers are never reused.** Statuses: Built, Agreed, Proposed, Deferred (agreed in principle, postponed; the index says why and until when), Removed. Only Andrei moves a requirement to Agreed, and only Agreed ones are built.
+- **Numbers are never reused.** Statuses: Built, Agreed, Proposed, Deferred (agreed in principle, postponed; the index says why and until when), Removed. Only Agreed ones are built; who marks them, and how it is recorded, is in [AGENTS.md](../AGENTS.md), "How to work".
 - **Depends on** names the requirements that must be built first, or an outside need such as an account.
 - **Change with care.** A new requirement says which existing one it changes, and the index shows it under "Changed by". A removed one keeps its number with one line: date, reason, pull request. A pull request lists the numbers it adds, changes or removes.
 
