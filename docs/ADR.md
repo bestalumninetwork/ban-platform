@@ -161,7 +161,7 @@ Accepted, Andrei, 2026-12-18. Demo only.
 
 ### ADR-024. End-to-end tests run on demand only
 
-Accepted by the repo owner, 2026-12-18. For the manual cases in [test-cases.md](test-cases.md).
+Accepted by the repo owner, 2026-12-18. For the manual cases in [test-cases.md](test-cases.md). Who asks for them is superseded by ADR-034; the rest stands.
 - **Why:** the manual cases took a person and the demo. The checks of ADR-007 stay what every pull request relies on.
 - **Decision:** each manual case is a Playwright test in `e2e/`, run against the local stack: the app on 127.0.0.1, synthetic people on reserved domains, sign-in and add-email links read from Mailpit, other emails checked in the outbox. Sign-in is the real magic link, with no test login or bypass (ADR-008). They run only when the repo owner asks: `npm run test:e2e` locally, or the "End-to-end tests" workflow (`e2e.yml`) started by hand; it has no push, pull request or schedule trigger. The payment in MT-04 needs a Stripe test key (repository secret `STRIPE_TEST_SECRET_KEY`); without it that part is skipped. Stripe can't call 127.0.0.1, so the test delivers the real test invoice to the local webhook, signed with a secret made for the run.
 - **Trade-off:** no browser run slows or blocks a pull request; a page can break unnoticed until someone runs them.
@@ -176,7 +176,7 @@ Accepted, Andrei, 2026-12-19. For R9 and R42.
 
 ### ADR-026. Dependabot keeps dependencies up to date
 
-Accepted, Andrei, 2026-12-18. For all requirements.
+Accepted, Andrei, 2026-12-18. For all requirements. Who merges its pull requests is superseded by ADR-034; the rest stands.
 - **Why:** nobody watches the npm packages and GitHub Actions for new versions or security fixes.
 - **Decision:** GitHub's Dependabot (`.github/dependabot.yml`) opens update pull requests every Monday: npm minor and patch updates in one group, npm major updates in another, GitHub Actions in a third, with at most two npm and one Actions pull request open. Dependabot alerts and security updates are switched on in the repo settings. Its pull requests go through the same checks and are merged by Andrei like any other (AGENTS.md, Git).
 - **Trade-off:** no cost and nothing to run, but someone has to review and merge the pull requests; a major update may need code changes on its own branch.
