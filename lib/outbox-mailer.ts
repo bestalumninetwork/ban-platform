@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { deliverPending, readMailConfig, type OutboxStore } from "./outbox-send";
 import { createSecretClient } from "./supabase-secret";
+import { mayUseAddress } from "./test-site";
 
 // Sends the pending outbox emails, if sending is on. It never throws: the
 // email is already in the outbox, so a failed send must not undo the action.
@@ -26,6 +27,9 @@ export async function sendPendingOutbox(): Promise<void> {
         },
       },
       config.from,
+      undefined,
+      undefined,
+      mayUseAddress,
     );
   } catch (error) {
     console.error("outbox send failed", error instanceof Error ? error.name : "error");

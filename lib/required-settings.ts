@@ -12,6 +12,8 @@ const requiredSettings = [
   "SMTP_HOST",
   "SMTP_PORT",
   "EMAIL_FROM",
+  // A list of addresses, or "live" (test-site.ts).
+  "TEST_SITE_EMAILS",
 ] as const;
 
 // Names only: a value must never reach the log.

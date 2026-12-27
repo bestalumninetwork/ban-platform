@@ -99,6 +99,8 @@ export async function deliverPending(
   from: string,
   now: () => Date = () => new Date(),
   log: (message: string) => void = console.error,
+  // The test site sends only to the team's test addresses (test-site.ts).
+  mayUse: (address: string) => boolean = () => true,
 ): Promise<Record<Delivery, number>> {
   const counts: Record<Delivery, number> = { sent: 0, failed: 0, skipped: 0 };
   const rows = await store.listPending(batchSize);
@@ -109,7 +111,11 @@ export async function deliverPending(
     }
     const at = now();
     let delivery: Delivery;
-    if (isUndeliverable(row.toAddress) || at.getTime() - row.createdAt.getTime() > maxPendingAgeMs) {
+    if (
+      isUndeliverable(row.toAddress) ||
+      !mayUse(row.toAddress) ||
+      at.getTime() - row.createdAt.getTime() > maxPendingAgeMs
+    ) {
       delivery = "skipped";
     } else {
       try {
