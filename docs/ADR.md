@@ -16,7 +16,7 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-003 | A Stripe subscription, not a one-off payment | Accepted | R5, R14 |
 | ADR-004 | Expiry is computed from the end date; no grace period | Accepted | R7, R8 |
 | ADR-005 | Mailing lists and WhatsApp reconciled by hand | Accepted | R11, R12, R18 |
-| ADR-006 | The stack | Accepted | all |
+| ADR-006 | The stack | Accepted; who agrees to a change superseded by ADR-035 | all |
 | ADR-007 | Where the database runs, and which checks run where | Accepted | all |
 | ADR-008 | Access control in the database | Accepted | all |
 | ADR-009 | One "is active" rule, written twice and tested alike | Accepted | R7 |
@@ -44,7 +44,8 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-031 | Google accounts and groups managed by a limited service account | Proposed | R48, R49 |
 | ADR-032 | Supabase stays for the database and sign-in; everything else on Google | Proposed | go-live, R48, R54, R55, R57 |
 | ADR-033 | The test environment is a second copy on free plans | Proposed | R57 |
-| ADR-034 | Marco can merge and ask for end-to-end tests | Accepted | all |
+| ADR-034 | Marco can merge and ask for end-to-end tests | Accepted; the approval of sensitive changes superseded by ADR-035 | all |
+| ADR-035 | Until go-live, sensitive changes are announced, not held for approval | Accepted | all |
 
 ## Accepted decisions
 
@@ -85,7 +86,7 @@ Accepted, Andrei, 2026-12-05. For R11, R12, R18.
 
 ### ADR-006. The stack
 
-Accepted, Andrei, 2026-12-05. Details under "System reference".
+Accepted, Andrei, 2026-12-05. Details under "System reference". Who agrees to a change is superseded by ADR-035; the rest stands.
 - **Why:** a hobby project of about 2 hours a week, which a future board can take over.
 - **Decision:** Next.js on Vercel, Supabase (Postgres and Auth) in Frankfurt, Stripe, Vitest, GitHub Actions. Changing it needs Andrei's OK (AGENTS.md).
 - **Vercel is for the demo only** (Andrei, 2026-12-18). Production moves to Google Cloud Run in BAN's Google Workspace; that move still has to be planned (ADR-021).
@@ -282,10 +283,17 @@ Proposed, 2026-12-23. For R57.
 
 ### ADR-034. Marco can merge and ask for end-to-end tests
 
-Accepted, 2026-12-27, with pull request 94, which Andrei merged. Supersedes two points of ADR-024 and ADR-026; the rest of both stays.
+Accepted, 2026-12-27, with pull request 94, which Andrei merged. Supersedes two points of ADR-024 and ADR-026; the rest of both stays. The approval of sensitive changes is superseded by ADR-035.
 - **Why:** BAN owns the repo and Marco leads new development, but both decisions still left these steps to one person.
 - **Decision:** Marco or Andrei asks for the end-to-end tests (ADR-024). Marco or Andrei merges Dependabot's pull requests (ADR-026); they are sensitive, so a named approver approves them first. The rules are in AGENTS.md, "Git".
 - **Trade-off:** work no longer waits for one person to merge, but a sensitive change still waits for an approver, and today Andrei is the only one.
+
+### ADR-035. Until go-live, sensitive changes are announced, not held for approval
+
+Accepted, with the pull request that adds it, which needs Andrei's approval. Supersedes "they are sensitive, so a named approver approves them first" in ADR-034 and "Changing it needs Andrei's OK" in ADR-006.
+- **Why:** the platform holds only synthetic people and test payments until go-live, so a mistake can be undone. Holding every sensitive change for one person slows the work more than it protects.
+- **Decision:** the approver is asked to review each sensitive change and may object, but the merge doesn't wait. The rules themselves still need the approval. Before go-live a named approver checks the platform as a whole. The rules are in AGENTS.md, "Git".
+- **Trade-off:** a mistake in payments, sign-in or access can reach `main` and the test environment before a person has read it. The independent agent review, the tests and the check before go-live are there to catch it; the later that check comes, the more there is to read at once.
 
 ### ADR-027. The board mock-up sets the visual design, in plain CSS
 
