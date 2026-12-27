@@ -28,7 +28,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R10 | Profile | Built | M4 | R7 | R26, R32, R33; R48, R54 (proposed) |
 | R11 | Mailing lists | Built | M4; home card, mock-up merge | R7 | R39, R49 (proposed) |
 | R12 | WhatsApp community | Built | M4; home card, mock-up merge | R7 | |
-| R13 | My data (GDPR) | Built | M4, M5 | R7 | R27, R32; R37, R41, R48, R49 (proposed); admin note dropped, 2026-12-18 |
+| R13 | My data (GDPR) | Built | M4, M5 | R7 | R27, R32; R35, R36, R37, R41, R48, R49 (proposed); admin note dropped, 2026-12-18 |
 | R14 | Yearly renewal | Built | M3 | R5 | R53 (proposed) |
 | R15 | Payment events are safe to repeat | Built | M3 | R5 | |
 | R16 | Dashboard | Built | M5; income, mock-up merge | R9 | R29; R34 (proposed) |
@@ -37,26 +37,26 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R19 | Suspend and reactivate | Built | M5 | R9, R21 | R31; R41, R48 (proposed) |
 | R20 | Export of active members | Built | M5 | R17, R21 | R26 |
 | R21 | Audit | Built | M5 | R9 | R29; R41 (proposed) |
-| R22 | Emails | Built | M2, PR 42 | none | R26; R41, R48, R51, R53 (proposed) |
+| R22 | Emails | Built | M2, PR 42 | none | R26; R34, R35, R41, R48, R51, R53 (proposed) |
 | R23 | Import | Built | M6 | R6 | |
 | R24 | Link Stripe customers to people | Deferred | Later | R5, R23, BAN's Stripe account | Removed on 2026-12-09 (PR 49), now Deferred: waits for the switch to BAN's Stripe account and the real database. The text is in PR 48 |
 | R25 | Past payments from Stripe | Deferred | Later | R24 | As R24 |
 | R26 | First name and surname | Built | Phase 1, PR 56, PR 59 | none | |
 | R27 | Location and birthday | Built | Phase 1, PR 57, PR 61 | none | R56 (proposed) |
 | R28 | Consent on Add member | Built | Phase 1, PR 60 | R6 | |
-| R29 | Admin side menu | Built | Phase 1, PR 58; mock-up menu, step 3 | none | |
+| R29 | Admin side menu | Built | Phase 1, PR 58; mock-up menu, step 3 | none | R34 (proposed) |
 | R30 | Members list with pages and a page per member | Built | Phase 1, PR 60; state chips and five columns, mock-up merge | R17, R29 | |
 | R31 | Member page and payments page | Built | Phase 1, PR 59; tabs, mock-up step 4 | R30 | |
 | R32 | My Account | Built | Phase 1, PR 61; three tabs, mock-up merge | R10 | R54, R56 (proposed) |
 | R33 | Add an email | Built | Phase 1, PR 62 | R32 | |
-| R34 | Events for admins | Proposed | Phase 2 | R29 | |
-| R35 | Events for members | Proposed | Phase 2 | R34 | |
-| R36 | My Events | Proposed | Phase 2 | R35 | |
+| R34 | Events for admins | Proposed | Phase 2 | R16, R21, R22, R29, R59 | |
+| R35 | Events for members | Proposed | Phase 2 | R13, R22, R34 | |
+| R36 | My Events | Proposed | Phase 2 | R13, R35 | |
 | R37 | Privacy settings | Proposed | Phase 3 | R32 | |
 | R38 | Members directory | Proposed | Phase 3 | R27, R37 | |
 | R39 | Interest groups | Proposed | Phase 3 | R37, R35 | |
 | R40 | Channels overview for admins | Proposed | Phase 3 | R30, R39 | |
-| R41 | Keep personal data only as long as needed | Proposed | Phase 1 | R13; the board agrees the periods | R48, R51 (proposed) |
+| R41 | Keep personal data only as long as needed | Proposed | Phase 1 | R13; the board agrees the periods | R36, R48, R51 (proposed) |
 | R42 | Never without an admin | Built | Phase 1, PR 69 | R9, R21 | |
 | R43 | Payment failed: update your card | Built | Phase 1b | R5, R14 | |
 | R44 | Cash and waived payments | Built | Phase 1b | R6, R21 | |
@@ -73,6 +73,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R55 | Sign in with Google, with the BAN account | Proposed | From the call | R48, R9a | |
 | R56 | Only what is needed at sign-up | Proposed | From the call | R50, R52 | |
 | R57 | A test environment for acceptance testing | Agreed | From the call | a Google Cloud project with billing; BAN's Stripe test keys | |
+| R59 | New features switched off until the board approves them | Proposed | Phase 2 | R57 | |
 
 
 ## The problem
@@ -390,13 +391,48 @@ After the move to BAN's own hosting. Both need the board's agreement and rights 
 
 ### Phase 2: events
 
-Free events only. Paid events wait for BAN's Stripe (Later).
+Free events only, for active members only. Paid events wait for BAN's Stripe (Later).
 
-- **R34. Events for admins.** An Events page in the admin menu. An admin creates an event with a title, a start and an end, where, a description and a cover image, keeps it as a draft and publishes it. The dashboard (R16) lists the published events still to come.
+**What is confirmed, and what is not.** The BAN president said that free features may be built (via Marco, 2026-12-27). That covers the first paragraph of R34, R35 and R36, which was already here. It does not cover the points under **Suggested**: they were added on 2026-12-27, and each needs a yes, a no or a change from the BAN president. Everything here stays **Proposed** until Marco marks it (AGENTS.md).
+
+- **R59. New features switched off until the board approves them** (Marco, 2026-12-27). Events can be merged and tried before the board has decided to offer them.
+  - Each phase has its own switch, off unless someone turns it on: on in the test environment (R57), off on the live platform until the board approves the phase. No page of the platform changes it.
+  - Off means off in the database too, not only in the menu: a member or an admin who opens the address of a hidden page, or calls the database from their browser, reads and writes nothing of it. Nothing already built changes.
+  - Turning a switch on or off is in the audit log (R21) and loses no data.
+  - Done when: with the switch off, no menu, page, email or database call shows or changes an event, for a member and for an admin; with it on, R34 to R36 work; a new database starts with it off; each with a test.
+
+- **R34. Events for admins.** An Events page in the admin menu. An admin creates an event with a title, a start and an end, where, a description and a cover image, keeps it as a draft and publishes it. The dashboard (R16) lists the published events still to come. Changes R29 (the menu gains Events).
+  - **Suggested, to confirm:**
+    1. **Online events.** An event is in person or online. The link of an online event is shown only to members who registered.
+    2. **Maximum number of places,** optional. It can't be set below the number already registered.
+    3. **Changing and cancelling.** An admin can change a published event until it ends, and cancel it until it starts. A cancelled event stays visible, marked "Cancelled", until its end date. Only a draft can be deleted.
+    4. **Emails about a change.** Everyone registered gets an email when the start, the end or the place changes, and when the event is cancelled. A change to anything else sends none. Every one of them is sent however many people registered; today one action sends at most 20 emails (R22, ADR-011).
+    5. **Who registered.** Admins see the list of names, with the number of places left. There is no export of it.
+    6. **Times** are entered and shown in Central European time, and say so.
+    7. Creating, publishing, changing, cancelling and deleting an event are in the audit log (R21), with its title.
+  - Done when: a draft shows to no member, and once published it shows to active members and on the dashboard; an event that ends before it starts is refused; a person who is not an admin can't create or change one. For the suggested points: the link never reaches the browser of a member who has not registered; a maximum below the number registered is refused; with 60 members registered, cancelling writes and sends 60 emails.
+
 - **R35. Events for members.** Active members see the published events still to come and open each event's page, with its cover image and description. They register, or cancel their registration, with one click.
+  - **Suggested, to confirm:**
+    1. **Full events.** When every place is taken, the page says so and registering is refused, also when two members press at the same time. A cancelled registration frees its place. There is no waiting list.
+    2. **Until the start.** Registering and cancelling both close when the event starts.
+    3. **A confirmation email** when a member registers, with the date and the place or link. No reminder before the event for now: it needs a scheduled call (ADR-031).
+    4. **Members don't see who else registered,** only the places left when there is a maximum.
+    5. **Registering adds nobody to a mailing list** (R11) or a WhatsApp group.
+    6. **No guests,** and no questions about diet or rooms.
+  - Done when: a person who is not an active member sees no event and can't register; registering twice counts once; cancelling removes the registration. For the suggested points: with one place left and two members registering at the same time, one gets it; registering after the start is refused; no page or database call gives a member another member's registration.
+
 - **R36. My Events.** A tab of the members' Events page: the events the member registered for that are still to come, and the past events they attended. An admin marks who attended, after the event.
-- Done when (Phase 2): a published event shows to members and on the dashboard and a draft does not; a registration shows under My Events; once the admin marks attendance it shows under past events; a person who is not an active member sees no event.
-- Open: members only at first? Event emails (registered, reminder)?
+  - **Suggested, to confirm:**
+    1. Attendance can be marked once the event has started, only for people who registered, and corrected later.
+    2. A cancelled event still to come stays under My Events, marked "Cancelled".
+  - Done when: a registration shows under My Events; once the admin marks attendance it shows under past events, and if the mark is removed it no longer does.
+
+**Personal data in R35 and R36.** Registrations and attendance say where a person was, so the general yes above does not cover how long they are kept.
+  - The data download includes both, and deleting the account deletes both (R13).
+  - **Suggested, to confirm:** one year after an event ends, who registered and who attended is deleted, and only the two numbers are kept. A member's past events then go back one year. If R41 is built first, this is a row of its table; if not, it is built with R36.
+  - Review before Agreed: BAN's GDPR person, for that period. Until one is named, only made-up people use events (R57).
+  - Done when: my-data holds the member's registrations and attendance; neither is left after the account is deleted; a synthetic registration past the period is gone, one before it is not, and the numbers stay.
 
 ### Phase 3: members directory and interest groups
 
@@ -501,7 +537,7 @@ The MVP was built in these milestones, all merged. Their full plans and "Done wh
 - An automatic check against BEST's member database instead of approval by hand.
 - More real emails (the outbox ones are sent since R22): renewal reminder before the end date (now proposed as R53), a monthly digest to the board of who joined and who left.
 - Inviting new BEST alumni to join as soon as they become alumni, only with their consent.
-- A free guest level and a LinkedIn sync. Events are now proposed as R34 to R36.
+- A free guest level and a LinkedIn sync. Events are now proposed as R34 to R36, behind the switch of R59.
 - Visual design: the board mock-up is adopted (Andrei, 2026-12-19; ADR-027). Its screens are rebuilt in steps; where it differs from a requirement here, this file wins until the requirement changes.
 - Going live: BAN's Stripe account and live mode, domain and hosting. The sign-in fix (M7) is built.
 - A note for the BAN board on where the platform stands and what it must decide: [docs/go-live-decisions.md](go-live-decisions.md). The technical steps to go live are in [docs/deploy.md](deploy.md), "Going live".
