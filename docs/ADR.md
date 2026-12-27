@@ -41,6 +41,7 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-020 | Privacy enforced in the database | Proposed | R37, R38 |
 | ADR-021 | Hosting and backups for production | Proposed | go-live |
 | ADR-023 | A daily database job deletes what is kept too long | Proposed | R41 |
+| ADR-031 | Google accounts and groups managed by a limited service account | Proposed | R48, R49 |
 | ADR-032 | Supabase stays for the database and sign-in; everything else on Google | Proposed | go-live, R48, R54, R55, R57 |
 | ADR-033 | The test environment is a second copy on free plans | Proposed | R57 |
 
@@ -231,8 +232,17 @@ Proposed to the board, 2026-12-09. Options and costs: [go-live-decisions.md](go-
 
 Proposed, 2026-12-18. For R41.
 - **Options:** a daily job inside the database (Supabase's `pg_cron`); a scheduled GitHub Actions workflow calling a function, as in ADR-022; an admin button.
-- **Proposal:** `pg_cron` runs one `security definer` function each night, which reuses the account deletion code (ADR-014) and the periods R41 sets. It needs no secret outside the database and runs wherever the database runs.
+- **Proposal:** `pg_cron` runs one `security definer` function each night, which reuses the account deletion code (ADR-014) and the periods R41 sets. Where R41 asks for an admin's approval, the job only marks the person as due; the approval, a server action, does the rest, because a BAN account has to be deleted at Google too (ADR-031). The job writes the 30-day emails to the outbox, and the scheduled server call of ADR-031 sends them, since today the outbox is sent only right after a web action (ADR-011). These emails are exempt from the outbox's limits on age (one hour) and number per send, so a late call or a busy night skips none. If R41 is built before R48, that call is built with it. The job needs no secret outside the database and runs wherever the database runs.
 - **Trade-off:** `pg_cron` must be turned on in each Supabase project, and the job is tested only on the local stack; an admin button would forget to run.
+
+### ADR-031. Google accounts and groups managed by a limited service account
+
+Proposed, 2026-12-22. For R48, R49. If accepted, it supersedes the mailing-list part of ADR-005; WhatsApp stays by hand.
+- **Options:** accounts created by hand from a to-do list; addresses that only forward to the member's own inbox; full accounts through Google's Admin SDK.
+- **Proposal:** two Google APIs, called by one service account: the Admin SDK for the accounts (R48) and the [Cloud Identity Groups API](https://docs.cloud.google.com/identity/docs/how-to/setup) for the lists (R49). For the accounts it has its own [custom admin role](https://support.google.com/a/answer/9807615) and never super admin or domain-wide delegation. Google can limit rights over users to one organisational unit, so member accounts live in their own unit and board, admin and shared accounts are out of reach. The Groups right [can't be limited that way](https://knowledge.workspace.google.com/admin/users/administrator-privilege-definitions), so for the lists it has no admin role and is made an owner of each one instead.
+- **Work that waits:** each change is a row in the database, tried again until Google confirms, so a Google failure never undoes a payment. An action (a payment, a list choice, a suspension) writes its row itself and the server tries it right after.
+- **A scheduled server call** (Google Cloud Scheduler calling a protected address on the server, every hour) does what no action triggers: it finds memberships whose end date has passed and writes their rows, tries the waiting rows again, and sends the emails the nightly job wrote (ADR-023). The database job can't do this, since it holds no Google credentials. ADR-004 still holds: access to the platform never depends on this call.
+- **Trade-off:** no manual work and no shared admin password, but the platform then holds a right to suspend and delete member accounts, and Google allows [20 days](https://knowledge.workspace.google.com/admin/users/delete-or-remove-a-user-from-your-organization) to undo a deletion. Suspended accounts [cost the same as active ones](https://support.google.com/a/answer/18507539) on paid plans; whether they count towards the limit of BAN's plan is to be checked.
 
 ### ADR-032. Supabase stays for the database and sign-in; everything else on Google
 
@@ -241,19 +251,23 @@ Proposed, 2026-12-23, after the stakeholders' call. For go-live, R48, R54, R55, 
 - **Options:** (a) all on Google: Cloud Run, Cloud SQL and Google's sign-in service; (b) Cloud Run for hosting, Supabase for the database and sign-in, Google Workspace for accounts, email, Drive and groups.
 - **Proposal:** (b). The live database stays on Supabase's free plan until real data goes in, then moves to the Pro plan; the upgrade takes minutes and changes no code. The test environment is a free Supabase project (ADR-033).
 - **What Pro buys:** daily backups kept 7 days, no pausing after 7 days without use, and support. Free with our own nightly backup and a keep-awake job (ADR-021, ADR-022) also works at this size; the risk is that those homemade parts fail without anyone noticing while real data depends on them. The BAN treasurer chooses.
-- **Why not (a):** the smallest Cloud SQL database costs about €110 a year with backups, about €170 less than Supabase Pro, but rewrites the sign-in (ADR-013, ADR-028) and the access rules, which use Supabase's sign-in in the database (ADR-008): the most security-sensitive code, before go-live. Google's sign-in service has no emailed code, which ADR-028 chose because email scanners open links. Sign in with Google (R55) works through Supabase, so it is no reason to move.
-- **Costs, per year, at about 130 members paying €10:**
+- **Why not (a):** the smallest Cloud SQL databases for live and test cost about $225 a year together, about $75 less than Supabase Pro with a free test project, but rewrite the sign-in (ADR-013, ADR-028) and the access rules, which use Supabase's sign-in in the database (ADR-008): the most security-sensitive code, before go-live. Google's sign-in service has no emailed code, which ADR-028 chose because email scanners open links. Sign in with Google (R55) works through Supabase, so it is no reason to move.
+- **Uptime:** neither has an uptime guarantee at these prices. Supabase's comes only with its Enterprise plan; Google's starts with a dedicated machine, about $725 a year for live with the smallest test database.
+- **Costs, per year before tax, at about 130 members paying €10** (list prices checked on 2026-12-27: [Supabase](https://supabase.com/pricing.md), [Cloud SQL](https://cloud.google.com/sql/pricing), [load balancing](https://cloud.google.com/load-balancing/pricing)):
 
   | Part | Cost |
   |---|---|
-  | Supabase Pro, live database with daily backups | about €280 ($25 a month, one project included) |
+  | Supabase Pro, live database with daily backups | about $300 ($25 a month, one project included) |
   | Supabase free project, test environment | €0 (pauses after 7 days unused; synthetic data only) |
-  | Cloud Run, live and test | probably €0 within the free tier, but needs a billing account with a card |
-  | Google Workspace for Nonprofits | €0, up to 2,000 users; suspended accounts may count (R48, PR 89) |
+  | Cloud Run, live and test | probably €0 within the free tier, to be measured on the test environment; needs a billing account with a card |
+  | BAN's own address on Cloud Run | up to about $220, for one load balancer shared by live and test |
+  | Google Workspace for Nonprofits | €0, up to 2,000 users; suspended accounts may count (R48) |
   | Stripe | 1.5% + €0.25 per European card payment: €0.40 per €10 fee, about €50 |
 
-  A second Pro project for the test environment would add about $10 a month; it is not proposed, since the test environment holds no real data.
-- **Trade-off:** two providers and two bills instead of one, and about €280 a year out of about €1,300 of fees. The database is standard PostgreSQL, so moving it later stays possible if the costs ever justify it. If the board makes a rule that all data must be with Google, (a) is the answer and this is reopened.
+  Supabase sets the plan per organisation, so the paid live project and the free test project need two organisations. A second Pro project for the test environment would add about $10 a month; it is not proposed, since the test environment holds no real data.
+- **Until the board approves the costs** (BAN president, 2026-12-27) only free plans are used: Supabase free, and Cloud Run within its free tier. Google still asks for a [billing account with a card](https://docs.cloud.google.com/free/docs/free-cloud-features); a [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) on the project pauses Cloud Run when the limit is passed. Real members' data waits for that approval.
+- **The address:** the test environment can use Google's free domain mapping, in a region that has it (Belgium does, Frankfurt does not). For the live platform, Google marks the same mapping as [not production-ready](https://docs.cloud.google.com/run/docs/mapping-custom-domains) and recommends a load balancer. Firebase Hosting may be a cheaper third way; it is tried with the sign-in on the test environment first. Behind either, the per-connection limit of ADR-029 has to be checked, since visitors may share one key.
+- **Trade-off:** two providers and two bills instead of one, and up to about $520 a year out of about €1,300 of fees. The database is standard PostgreSQL, so moving it later stays possible if the costs ever justify it. If the board makes a rule that all data must be with Google, (a) is the answer and this is reopened.
 
 ### ADR-033. The test environment is a second copy on free plans
 
