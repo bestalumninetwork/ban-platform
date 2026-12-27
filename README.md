@@ -4,7 +4,7 @@ A members platform for the BEST Alumni Network (BAN). BEST alumni apply on the w
 
 **Agents working in this repo (Claude Code, Grok Build, Grok Bot, Cursor, Gemini or any other) read [AGENTS.md](AGENTS.md) first.** It holds the git rules and the data rules.
 
-Owner: Andrei Panainte. Time: about 2 hours a week, as a hobby.
+Owner: BEST Alumni Network (BAN). Andrei Panainte built the platform; Marco leads new development. Who merges and who approves is in [AGENTS.md](AGENTS.md).
 
 ## Status
 
