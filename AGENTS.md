@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for every agent working in this repo: Claude Code, Grok Build, Grok Bot, Cursor, Gemini or any other. This is the one file of rules; `CLAUDE.md` only imports it, so change the rules here. Read this file, [README.md](README.md), and the requirements ([docs/PRD.md](docs/PRD.md)) and decisions ([docs/ADR.md](docs/ADR.md)) your change touches, before any change. BAN owns this repo. Marco leads new development and merges (see Git). Andrei Panainte built the platform and, with the rest of BAN's IT team, reviews the sensitive changes.
+Rules for every agent working in this repo: Claude Code, Grok Build, Grok Bot, Cursor, Gemini or any other. This is the one file of rules; `CLAUDE.md` only imports it, so change the rules here. Read this file, [README.md](README.md), and the requirements ([docs/PRD.md](docs/PRD.md)) and decisions ([docs/ADR.md](docs/ADR.md)) your change touches, before any change. BAN owns this repo. Marco leads new development and merges (see Git). Andrei Panainte built the platform and approves the sensitive changes (see Git).
 
 ## Data: the rules that matter most
 
