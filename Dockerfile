@@ -1,7 +1,8 @@
-# The platform as a container for Google Cloud Run (docs/deploy.md, "Test
-# environment"). It holds no settings and no keys: every variable of
-# .env.example is given when the container starts, NEXT_PUBLIC_ ones included.
-# So the image tried on the test environment is the one that can go live.
+# The platform as a container for Google Cloud Run (docs/test-environment.md).
+# It holds none of our settings or keys: every variable of .env.example is
+# given when the container starts, NEXT_PUBLIC_ ones included. So the image
+# tried on the test environment is the one that can go live. Next.js puts keys
+# of its own in each build, so the image store stays private.
 
 FROM node:22-slim AS build
 WORKDIR /app
@@ -15,6 +16,8 @@ RUN BUILD_CONTAINER=1 npm run build
 FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=8080
+# Stop at the start if a setting is missing (instrumentation.ts).
+ENV CHECK_SETTINGS=1
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

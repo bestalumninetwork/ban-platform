@@ -278,8 +278,8 @@ Proposed, 2026-12-23; accepted, 2026-12-27, with R57. The setup is in [test-envi
 - **The free project pauses** after 7 days without use. It is restored before a test round, or kept awake as the demo is (ADR-022).
 - **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used. Until then the demo stays as it is.
 - **Real data never goes in.** The test with real data is a rehearsal on the live platform before it opens (R57). That keeps one copy of the members' data to protect, not two.
-- **One image for test and live:** the image is built without settings or keys, which it gets when it starts. So the image tried on the test environment can go live unchanged.
-- **Deploys use no stored key:** Google trusts only this repository's `main` branch (workload identity).
+- **One image for test and live:** the image is built without any of our settings or keys, which it gets when it starts; if one is missing, it doesn't start. Next.js puts keys of its own in each build, so the image store stays private. So the image tried on the test environment can go live unchanged.
+- **Deploys use no stored key:** Google trusts only the deploy workflow on this repository's `main` branch (workload identity).
 - **Trade-off:** €0, or cents for data sent to visitors, and no real data at risk, but the test copy can lag behind the live one in size, and a paused project costs a few minutes before testing.
 
 ### ADR-034. Marco can merge and ask for end-to-end tests

@@ -1,13 +1,13 @@
 # Test environment
 
-How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up yet.** No keys and no personal addresses belong in this file.
+How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up yet, and not to be switched on before the site accepts only the team's test addresses:** today it would email, and take an application from, anyone who finds it, while R57 allows test addresses only. That is a separate change. No keys and no personal addresses belong in this file.
 
 ## How it works
 
 `.github/workflows/deploy-test.yml` runs after every merge to `main`. It builds the image of the [Dockerfile](../Dockerfile), stores it in BAN's Google Cloud and puts it on the Cloud Run service `ban-test`. It is skipped until its two repository variables are set (step 7).
 
-- **No Google key exists in GitHub.** Google trusts the `main` branch of this repository directly (workload identity).
-- **The image holds no settings and no keys.** They sit on the service and in Secret Manager, so the image tried here can later go live unchanged.
+- **No Google key exists in GitHub.** Google trusts this one workflow, on the `main` branch of this repository, directly (workload identity).
+- **The image holds none of our settings or keys.** They sit on the service and in Secret Manager, so the image tried here can later go live unchanged. If one is missing the new version doesn't start, its log names what is missing, and the old version stays up. Next.js puts keys of its own in each build, so the image store stays private.
 - **Region:** Belgium (`europe-west1`), because Google's free domain mapping is not offered in Frankfurt.
 - **Migrations are still pushed by hand**, right after the merge ([deploy.md](deploy.md), "From then on").
 
@@ -98,7 +98,7 @@ gcloud run deploy ban-test --region $REGION \
 
 `--no-cpu-throttling` matters: the app sends emails after it has answered, and without it they can be lost. `--no-invoker-iam-check` makes the site public, also where BAN's Workspace forbids sharing outside its domain.
 
-**7. Trust GitHub's `main` branch, and nothing else.** The numbers are GitHub's own ids of this repository and its organization; unlike names, they can't be taken over by someone else.
+**7. Trust this one workflow on `main`, and nothing else.** Other workflows can carry `main` as their branch too, even when a stranger's comment starts them, so the condition names the file. The numbers are GitHub's own ids of this repository and its organization; unlike names, they can't be taken over by someone else.
 
 ```bash
 gcloud iam workload-identity-pools create github --location global
@@ -106,7 +106,7 @@ gcloud iam workload-identity-pools providers create-oidc ban-platform \
   --location global --workload-identity-pool github \
   --issuer-uri https://token.actions.githubusercontent.com \
   --attribute-mapping google.subject=assertion.sub,attribute.repository_id=assertion.repository_id \
-  --attribute-condition "assertion.repository_id == '1484557522' && assertion.repository_owner_id == '67542336' && assertion.ref == 'refs/heads/main'"
+  --attribute-condition "assertion.repository_id == '1484557522' && assertion.repository_owner_id == '67542336' && assertion.ref == 'refs/heads/main' && assertion.workflow_ref == 'bestalumninetwork/ban-platform/.github/workflows/deploy-test.yml@refs/heads/main'"
 gcloud iam service-accounts add-iam-policy-binding $DEPLOY_AS --role roles/iam.workloadIdentityUser \
   --member "principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository_id/1484557522"
 gcloud artifacts repositories add-iam-policy-binding ban-platform --location $REGION \

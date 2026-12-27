@@ -1,11 +1,10 @@
 name: Deploy to the test environment
 
-# Puts main on the test environment (docs/PRD.md, R57; docs/deploy.md, "Test
-# environment"). Off until the repository variables GCP_PROJECT_ID and
+# Puts main on the test environment (docs/PRD.md, R57; docs/test-environment.md). Off until the repository variables GCP_PROJECT_ID and
 # GCP_WORKLOAD_PROVIDER are set: without them the job is skipped.
 #
-# No key is stored in GitHub. Google trusts this repository's main branch
-# directly (workload identity), and the deploy account has rights only on the
+# No key is stored in GitHub. Google trusts this workflow, on main, directly
+# (workload identity), and the deploy account has rights only on the
 # image store and the test service. The service's settings and keys live in
 # Google; this workflow neither reads nor changes them.
 
@@ -63,8 +62,9 @@ jobs:
         run: |
           gcloud run services update "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" --quiet
 
-      # The form opens, and the webhook refuses an unsigned call. A 500 there
-      # means that a setting or a key is missing.
+      # The container has already refused to start if a setting is missing
+      # (instrumentation.ts), and the step above fails then. This checks that
+      # visitors reach it. It can't tell whether a key is wrong.
       - name: Check that it answers
         run: |
           url="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"

@@ -2,6 +2,7 @@
 # (AGENTS.md, Data): .env.local would otherwise be read by the build.
 **
 !app/
+!instrumentation.ts
 !lib/
 !public/
 !next.config.ts
