@@ -18,5 +18,8 @@ const requiredSettings = [
 
 // Names only: a value must never reach the log.
 export function missingSettings(env: Record<string, string | undefined>): string[] {
-  return requiredSettings.filter((name) => !env[name]?.trim());
+  // The local mail catcher (Mailpit) has no login. A real server needs one.
+  const localMail = ["127.0.0.1", "localhost"].includes(env.SMTP_HOST?.trim() ?? "");
+  const names = localMail ? requiredSettings : [...requiredSettings, "SMTP_USER", "SMTP_PASSWORD"];
+  return names.filter((name) => !env[name]?.trim());
 }

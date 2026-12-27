@@ -22,6 +22,13 @@ describe("test site addresses", () => {
     expect(mayUseAddress("someone+tester@gmail.com", testSite)).toBe(false);
   });
 
+  it("refuses an address that a mail server would read as two", () => {
+    expect(mayUseAddress("tester+x,someone@gmail.com", testSite)).toBe(false);
+    expect(mayUseAddress("tester+x;someone@gmail.com", testSite)).toBe(false);
+    expect(mayUseAddress("someone@gmail.com,x@example.com", testSite)).toBe(false);
+    expect(mayUseAddress("someone<someone@gmail.com>x@example.com", testSite)).toBe(false);
+  });
+
   it("lets in synthetic people", () => {
     expect(mayUseAddress("synthetic.person.01@example.com", testSite)).toBe(true);
   });

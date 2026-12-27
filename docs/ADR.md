@@ -346,7 +346,7 @@ What is built today, for anyone changing it. The decisions above explain why.
 | `STRIPE_SECRET_KEY` | Stripe test secret key (`sk_test_…`, never `sk_live_`) | Yes | M3 |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret (`whsec_…`) | Yes | M3 |
 | `WHATSAPP_INVITE_URL` | The WhatsApp community invite link; a made-up one in the demo | Yes | M4 |
-| `TEST_SITE_EMAILS` | On the test environment, the addresses that may apply and get email, with commas (R57). `live` on the live site; empty locally and on the demo | No | R57 |
+| `TEST_SITE_EMAILS` | On the test environment, the addresses that may apply and get email, with commas (R57). `live` on the live site; empty locally. The demo gets the same list once it shares its database with the test environment | No | R57 |
 | `SEND_EMAILS` | `true` turns on real sending of outbox emails (R22); anything else keeps them in the outbox only | No | R22 |
 | `SMTP_HOST`, `SMTP_PORT` | The SMTP server: `127.0.0.1` and `54325` for Mailpit locally, `smtp.gmail.com` and `587` on the demo | No | R22 |
 | `SMTP_USER`, `SMTP_PASSWORD` | The SMTP login; empty for Mailpit. On the demo, the demo Gmail address and its app password | Yes (password) | R22 |

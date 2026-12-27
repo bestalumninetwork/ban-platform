@@ -32,12 +32,19 @@ export function isTestSite(env: Env = process.env): boolean {
 }
 
 // A listed name@host also lets in name+anything@host, since each test case
-// needs a new address. Reserved domains belong to synthetic people.
+// needs a new address. Only plain characters after the plus: a comma there
+// would add a second recipient. Reserved domains belong to synthetic people.
 export function mayUseAddress(address: string, env: Env = process.env): boolean {
   const allowed = testAddresses(env);
-  if (allowed === null || isUndeliverable(address)) {
+  if (allowed === null) {
     return true;
   }
   const typed = address.trim().toLowerCase();
-  return allowed.includes(typed) || allowed.includes(typed.replace(/\+[^@]*@/, "@"));
+  if (/[\s,;<>"]/.test(typed)) {
+    return false;
+  }
+  if (isUndeliverable(typed)) {
+    return true;
+  }
+  return allowed.includes(typed) || allowed.includes(typed.replace(/\+[a-z0-9._-]+@/, "@"));
 }
