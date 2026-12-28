@@ -63,6 +63,17 @@ describe("email addresses", () => {
       expect(normaliseEmail(address)).toBeNull();
     }
   });
+
+  it("refuses control and invisible characters", () => {
+    for (const code of [0x00, 0x07, 0x1b, 0x7f, 0x200b, 0x202e]) {
+      expect(normaliseEmail(`one${String.fromCodePoint(code)}@example.com`)).toBeNull();
+      expect(normaliseEmail(`one@exa${String.fromCodePoint(code)}mple.com`)).toBeNull();
+    }
+  });
+
+  it("keeps accented letters", () => {
+    expect(normaliseEmail("jos\u00e9@example.com")).toBe("jos\u00e9@example.com");
+  });
 });
 
 describe("local groups typed as text", () => {
