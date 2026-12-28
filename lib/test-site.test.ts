@@ -1,5 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendSignInMail } from "./sign-in";
+import { requestSignInLink, sendSignInMail } from "./sign-in";
 import { isTestSite, mayUseAddress } from "./test-site";
 
 const testSite = { TEST_SITE_EMAILS: " Tester@gmail.com, second@gmail.com ," };
@@ -40,8 +41,18 @@ describe("test site addresses", () => {
   });
 });
 
-describe("sendSignInMail on the test site", () => {
+describe("sign-in emails on the test site", () => {
   afterEach(() => vi.unstubAllEnvs());
+
+  it("refuses an address outside the list before it reads the database", async () => {
+    vi.stubEnv("TEST_SITE_EMAILS", "tester@gmail.com");
+    const secret = { from: vi.fn(), rpc: vi.fn() };
+    expect(
+      await requestSignInLink(secret as unknown as SupabaseClient, "someone@gmail.com"),
+    ).toEqual({ sent: false });
+    expect(secret.from).not.toHaveBeenCalled();
+    expect(secret.rpc).not.toHaveBeenCalled();
+  });
 
   it("refuses an address outside the list before it connects", async () => {
     vi.stubEnv("TEST_SITE_EMAILS", "tester@gmail.com");

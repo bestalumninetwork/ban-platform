@@ -107,7 +107,8 @@ export async function requestSignInLink(
   now = new Date(),
 ): Promise<{ sent: boolean }> {
   const email = normaliseEmail(rawEmail);
-  if (!email) {
+  // Refused here too, before a send is counted (test-site.ts).
+  if (!email || !mayUseAddress(email)) {
     return { sent: false };
   }
 

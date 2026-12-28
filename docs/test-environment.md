@@ -4,11 +4,11 @@ How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform
 
 ## How it works
 
-`.github/workflows/deploy-test.yml` runs after every merge to `main`. It builds the image of the [Dockerfile](../Dockerfile), stores it in BAN's Google Cloud and puts it on the Cloud Run service `ban-test`. It is skipped until its two repository variables are set (step 7).
+`.github/workflows/deploy-test.yml` runs after every merge to `main`. It builds the image of the [Dockerfile](../Dockerfile), stores it in BAN's Google Cloud and puts it on the Cloud Run service `ban-test`. It is skipped until its two repository variables are set (step 8).
 
 - **No Google key exists in GitHub.** Google trusts this one workflow, on the `main` branch of this repository, directly (workload identity).
 - **The image holds none of our settings or keys.** They sit on the service and in Secret Manager, so the image tried here can later go live unchanged. If one is missing the new version doesn't start, its log names what is missing, and the old version stays up. Next.js puts keys of its own in each build, so the image store stays private.
-- **Only the team's test addresses can apply and get email.** They are in the setting `TEST_SITE_EMAILS`, never in this repo. The application form says it is a test site, and search engines are told not to list it. An admin can't add a member with another address either.
+- **Only the team's test addresses can apply and get email.** They are in the setting `TEST_SITE_EMAILS`, never in this repo. They belong to a mailbox used only for tests, not to a tester: testers use its `+` variants and made-up names, so the database holds no real person. Reserved domains such as example.com can apply too, for synthetic people, and never get email. The application form says it is a test site, and search engines are told not to list it. An admin can't add a member with another address either.
 - **Region:** Belgium (`europe-west1`), because Google's free domain mapping is not offered in Frankfurt.
 - **Migrations are still pushed by hand**, right after the merge ([deploy.md](deploy.md), "From then on").
 
@@ -26,7 +26,7 @@ The [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-
 
 Done by an owner of the Google Cloud project, in [Cloud Shell](https://shell.cloud.google.com). Whoever sets the spend cap also needs to be an administrator of the billing account. Keys are pasted only where a step asks for them, never into a chat, a pull request or this file.
 
-**1. Project and services (APIs).** Use a project that holds only the platform, linked to BAN's billing account.
+**1. Project and services (APIs).** First check whose card BAN's billing account charges. If it is someone's personal card, stop until BAN has settled that. Then use a project that holds only the platform, linked to that billing account.
 
 ```bash
 export PROJECT=<project id> REGION=europe-west1
@@ -63,7 +63,13 @@ export RUN_AS=ban-test-run@$PROJECT.iam.gserviceaccount.com
 export DEPLOY_AS=ban-deploy@$PROJECT.iam.gserviceaccount.com
 ```
 
-**5. The four secrets.** First, in BAN's Stripe **sandbox**, add a webhook endpoint for `https://ban-test-<project number>.europe-west1.run.app/api/stripe/webhook` with the events listed in [deploy.md](deploy.md), "Stripe". Then run this and paste each value when asked; it is not shown. The Stripe key must start with `sk_test_`.
+**5. The four secrets**, each made for the test site, so that it can be revoked without touching the demo:
+
+- **Supabase:** a new secret key named `test-site` in the demo's project (Project settings, API keys).
+- **Mail:** a new app password for the test mailbox. An app password opens the whole mailbox, so it must be one used only for tests.
+- **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail.
+
+In that sandbox, add a webhook endpoint for `https://ban-test-<project number>.europe-west1.run.app/api/stripe/webhook` with the events listed in [deploy.md](deploy.md), "Stripe". Then run this and paste each value when asked; it is not shown. The Stripe key must start with `sk_test_`.
 
 ```bash
 for name in supabase-secret-key stripe-secret-key stripe-webhook-secret smtp-password; do
@@ -75,7 +81,7 @@ for name in supabase-secret-key stripe-secret-key stripe-webhook-secret smtp-pas
 done; unset value
 ```
 
-**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `TEST_SITE_EMAILS`: a listed address also lets in its `+` variants, such as `name+pay@`.
+**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `NEXT_PUBLIC_SITE_URL`, already filled in, and `TEST_SITE_EMAILS`: a listed address also lets in its `+` variants, such as `name+pay@`.
 
 ```bash
 cat > settings.yaml <<EOF
@@ -100,7 +106,9 @@ gcloud run deploy ban-test --region $REGION \
 
 `--no-cpu-throttling` matters: the app sends emails after it has answered, and without it they can be lost. `--no-invoker-iam-check` makes the site public, also where BAN's Workspace forbids sharing outside its domain.
 
-**7. Trust this one workflow on `main`, and nothing else.** Other workflows can carry `main` as their branch too, even when a stranger's comment starts them, so the condition names the file. The numbers are GitHub's own ids of this repository and its organization; unlike names, they can't be taken over by someone else.
+**7. Protect `main`.** From the next step on, Google trusts what is on `main`. A repository admin adds a ruleset in GitHub first (Settings, Rules, Rulesets, New branch ruleset), active, for the default branch, with an empty bypass list: "Require a pull request before merging", "Require status checks to pass" with the check `Checks`, "Block force pushes" and "Restrict deletions".
+
+**8. Trust this one workflow on `main`, and nothing else.** Other workflows can carry `main` as their branch too, even when a stranger's comment starts them, so the condition names the file. The numbers are GitHub's own ids of this repository and its organization; unlike names, they can't be taken over by someone else.
 
 ```bash
 gcloud iam workload-identity-pools create github --location global
@@ -123,7 +131,13 @@ echo "GCP_WORKLOAD_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPo
 
 Add the two printed lines in GitHub: Settings, Secrets and variables, Actions, **Variables**. They are not secret. Then start "Deploy to the test environment" by hand once, on `main`.
 
-**8. Close the demo's door, then take over from it.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database. Before anyone is told the new address, set `TEST_SITE_EMAILS` to the same list in Vercel and redeploy. Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
+**9. Close the demo's door, then take over from it.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database. Before anyone is told the new address, in this order:
+
+1. Set `TEST_SITE_EMAILS` to the same list in Vercel and redeploy. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email on the demo either.
+2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
+3. Remove the people who tested the demo with their own address: `npx supabase db reset --linked` empties the database and loads the synthetic seed again. It can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
+
+Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
 
 ## Its own address
 
