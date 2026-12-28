@@ -6,6 +6,7 @@ import { signInLinkEmail, signInMessage } from "./messages";
 import { mayReceiveSignInLink, type KnownPlace } from "./person-state";
 import { describeSendError, isUndeliverable, readSignInMailConfig } from "./outbox-send";
 import { requireSiteUrl } from "./site";
+import { mayUseAddress } from "./test-site";
 
 // One link a minute and five an hour, per email row. reserve_sign_in_send
 // in the database uses the same two windows.
@@ -106,7 +107,8 @@ export async function requestSignInLink(
   now = new Date(),
 ): Promise<{ sent: boolean }> {
   const email = normaliseEmail(rawEmail);
-  if (!email) {
+  // Refused here too, before a send is counted (test-site.ts).
+  if (!email || !mayUseAddress(email)) {
     return { sent: false };
   }
 
@@ -366,6 +368,9 @@ export async function sendSignInMail(mail: { to: string; subject: string; text: 
   const config = readSignInMailConfig(process.env);
   if (!config) {
     throw new SignInMailError("not configured");
+  }
+  if (!mayUseAddress(mail.to)) {
+    throw new SignInMailError("not a test address");
   }
   const transport = nodemailer.createTransport({
     host: config.host,

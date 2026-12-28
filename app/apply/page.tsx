@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { isTestSite, testSiteNotice } from "@/lib/test-site";
 import { ApplyForm } from "./apply-form";
 
 export default function ApplyPage() {
@@ -10,10 +13,19 @@ export default function ApplyPage() {
         reviews your application first, and you pay the €10 yearly fee once it
         is accepted.
       </p>
+      <Suspense fallback={null}>
+        <TestSiteNotice />
+      </Suspense>
       <ApplyForm />
       <p>
         Already a member? <Link href="/sign-in">Sign in</Link>
       </p>
     </main>
   );
+}
+
+// The setting is read when the page is asked for, not when it is built.
+async function TestSiteNotice() {
+  await connection();
+  return isTestSite() ? <p className="error">{testSiteNotice}</p> : null;
 }

@@ -10,6 +10,7 @@ import { applyTooManyError, clientAddress, reserveApplyTry } from "@/lib/apply-l
 import { spamTrapFilled } from "@/lib/spam-trap";
 import type { ApplicationErrors } from "@/lib/application";
 import { createSecretClient } from "@/lib/supabase-secret";
+import { mayUseAddress, testSiteEmailError } from "@/lib/test-site";
 
 export type ApplyState = {
   errors: ApplicationErrors;
@@ -29,6 +30,9 @@ export async function submitApplicationAction(
   const parsed = validateApplication(draftFromForm(formData));
   if (!parsed.ok) {
     return { errors: parsed.errors };
+  }
+  if (!mayUseAddress(parsed.value.email)) {
+    return { errors: { email: testSiteEmailError } };
   }
 
   try {

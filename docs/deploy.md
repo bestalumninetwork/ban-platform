@@ -64,7 +64,7 @@ Preview deployments are public too. They get no environment variables, so they c
 
 ## From then on
 
-Vercel deploys `main` a few minutes after every merge. A pull request that adds a migration needs `npx supabase db push --remote` (without the seed) on the hosted project right after its merge, or the new code meets the old tables; whoever merges asks Grok or Claude to run it. With the Supabase CLI this repo uses (3.5.0), a plain `npx supabase db push` updates the local stack, not the demo, so `--remote` is required. Run `npx supabase db push --remote --dry-run` first: it must list only the new migration. Run by an agent, the push also needs `--yes`. The seed reaches the hosted project only once: refreshing the demo data takes `npx supabase db reset --linked`, which wipes everything, the admin address and the test payments included. A free Supabase project pauses after a week without use; Andrei restores it from the dashboard.
+Vercel deploys `main` a few minutes after every merge. A pull request that adds a migration needs `npx supabase db push --remote` (without the seed) on the hosted project right after its merge, or the new code meets the old tables; whoever merges asks Grok or Claude to run it. With the Supabase CLI this repo uses (3.5.0), a plain `npx supabase db push` updates the local stack, not the demo, so `--remote` is required. Run `npx supabase db push --remote --dry-run` first: it must list only the new migration. Run by an agent, the push also needs `--yes`. The seed reaches the hosted project only once: refreshing the demo data takes `npx supabase db reset --remote=<the demo's project ref>`, which wipes everything, the admin address and the test payments included. A free Supabase project pauses after a week without use; Andrei restores it from the dashboard.
 
 ## Browser test
 
@@ -140,7 +140,7 @@ Checkout showed the price as $11.30 in US dollars, while the price in Stripe is 
 
 ## Going live
 
-In order, once the board has answered the questions in [go-live-decisions.md](go-live-decisions.md). "Code" steps are pull requests; the others are done by people in the services' settings. No secret goes into the repo, a pull request or a chat.
+In order, once the board has answered the questions in [go-live-decisions.md](go-live-decisions.md). "Code" steps are pull requests; the others are done by people in the services' settings. No secret goes into the repo, a pull request or a chat. On the live service `TEST_SITE_EMAILS` is `live`: a list copied from the test environment would leave members without sign-in emails, so the smoke test uses an address that isn't on that list.
 
 | # | Step | Who |
 |---|---|---|

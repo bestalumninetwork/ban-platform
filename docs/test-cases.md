@@ -48,7 +48,7 @@ Which tests check each Built or Agreed requirement in [PRD.md](PRD.md), and the 
 | R45 | Link opens a page and only its button signs in (GET checks nothing, post from another site refused); the code alone signs in; link and code are one sign-in; the right code refused after 5 wrong ones; same answer, after the same minimum time, for an unknown address, which stores nothing | `r45-sign-in-code.db.test.ts`, `app/auth/confirm/route.test.ts`, `app/sign-in/actions.test.ts`, `sign-in.test.ts`, `messages.test.ts` | | Full |
 | R46 | An admin publishes, active members read, expired members, visitors and non-admins don't; empty or too long refused; take down; audited; menu has Posts | `r46-posts.db.test.ts`, `posts.test.ts`, `admin-menu.test.ts` | MT-08 | Partly |
 | R47 | Sixth form an hour from one connection and fifty-first an hour and 151st a day in all refused, also at the same time; one "already applied" email a day per address; a filled-in hidden field saves nothing; only a hash of the connection stored; the function closed to the browser | `r47-apply-limits.db.test.ts`, `apply-limits.test.ts`, `app/apply/actions.test.ts`, `m2.db.test.ts` | | Full |
-| R57 | Not built yet. The checks of its "Done when" are added with it | | | None yet |
+| R57 | The test site refuses applications and emails outside its list. The container doesn't start when a setting is missing. After each deploy the workflow checks that the form opens and that an unsigned webhook call is refused, not that the keys are right; the rest of "Done when" is checked by hand ([test-environment.md](test-environment.md)) | `test-site.test.ts`, `outbox-send.test.ts`, `actions.test.ts` in `app/apply`, `app/members` and `app/admin/members`, `required-settings.test.ts` | | Partly: not set up |
 
 ## Gaps
 
@@ -68,7 +68,7 @@ The end-to-end tests check each gap below that names a manual case (MT-xx), but 
 
 ## Manual cases
 
-The demo holds synthetic people and Andrei's test addresses only (AGENTS.md). Until Andrei decides whether testers may use their own address, use the test addresses he gives you: each case that applies needs a new one, and the emails (sign-in links included) arrive in his test inbox, so he forwards them. He also makes your admin address an admin. Some cases use people from earlier ones, as each case says. The end-to-end tests make their own people instead: MT-06, MT-07, MT-10 and MT-11 start from a member added by an admin, and MT-04 pays by the Stripe API with a test card after opening the real Checkout page. Without a Stripe test key (`STRIPE_TEST_SECRET_KEY` in Actions) the payment part of MT-04 is skipped, so a pass then doesn't cover the payment.
+The demo holds synthetic people and the team's test addresses only (AGENTS.md). Use the test addresses Andrei gives you, never your own: each case that applies needs a new one, and the emails (sign-in links included) arrive in his test inbox, so he forwards them. He also makes your admin address an admin. Some cases use people from earlier ones, as each case says. The end-to-end tests make their own people instead: MT-06, MT-07, MT-10 and MT-11 start from a member added by an admin, and MT-04 pays by the Stripe API with a test card after opening the real Checkout page. Without a Stripe test key (`STRIPE_TEST_SECRET_KEY` in Actions) the payment part of MT-04 is skipped, so a pass then doesn't cover the payment.
 
 | ID | Steps | Expected | End-to-end test |
 |---|---|---|---|

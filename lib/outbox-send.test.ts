@@ -145,6 +145,26 @@ describe("deliverPending", () => {
     });
   });
 
+  // R57.
+  it("skips an address the test site may not use", async () => {
+    const { store, state } = memoryStore([email("1", "tester@gmail.com"), email("2", "someone@gmail.com")]);
+    const sent: string[] = [];
+    await deliverPending(
+      store,
+      {
+        async send(message) {
+          sent.push(message.to);
+        },
+      },
+      "from",
+      () => now,
+      undefined,
+      (address) => address === "tester@gmail.com",
+    );
+    expect(sent).toEqual(["tester@gmail.com"]);
+    expect(state.get("2")).toBe("skipped");
+  });
+
   it("never sends a row another server already claimed", async () => {
     const { store, state } = memoryStore([email("1", "applicant@gmail.com")], ["1"]);
     let calls = 0;

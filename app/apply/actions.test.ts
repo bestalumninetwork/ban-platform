@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { applyTooManyError } from "@/lib/apply-limits";
 import { spamTrapField } from "@/lib/spam-trap";
+import { testSiteEmailError } from "@/lib/test-site";
 import { submitApplicationAction } from "./actions";
 
 const { reserveApplyTry, submitApplication, createSecretClient } = vi.hoisted(() => ({
@@ -82,6 +83,18 @@ describe("submitApplicationAction limits", () => {
     const state = await submitApplicationAction({ errors: {} }, form);
     expect(state.errors.email).toBeTruthy();
     expect(reserveApplyTry).not.toHaveBeenCalled();
+  });
+
+  // R57.
+  it("refuses an address outside the list on the test site and saves nothing", async () => {
+    vi.stubEnv("TEST_SITE_EMAILS", "tester@gmail.com");
+    const form = validForm();
+    form.set("email", "someone@gmail.com");
+    const state = await submitApplicationAction({ errors: {} }, form);
+    vi.unstubAllEnvs();
+    expect(state).toEqual({ errors: { email: testSiteEmailError } });
+    expect(submitApplication).not.toHaveBeenCalled();
+    expect(createSecretClient).not.toHaveBeenCalled();
   });
 
   it("saves a form within the limit", async () => {

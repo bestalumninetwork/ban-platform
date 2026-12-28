@@ -10,7 +10,7 @@ Rules for every agent working in this repo: Claude Code, Grok Build, Grok Bot, C
 - For Claude Code, `.claude/settings.json` enforces a few rules of this file: no reading `.env.local` or `data/`, no push to `main`, no force-push (even on your own branch), no deleting a remote branch with `git push`, no edit to a merged migration (docs/ADR.md, ADR-030). Every other agent follows them itself. To run `npm run test:db`, make `.env.local` with `npm run env:local` once the local stack is up.
 - **No secrets in git.** Keys live in `.env.local`, which is git-ignored. `.env.example` lists the variable names with empty values.
 - **Stripe test mode only.** Keys start with `sk_test_` / `pk_test_`. Never use, ask for or commit a live key (`sk_live_`), and never call the live Stripe API.
-- Don't send real emails or messages to anyone yourself. The app writes every email to the `outbox` table and sends it only when `SEND_EMAILS` is on (docs/PRD.md, R22): locally to Mailpit, on the demo only to Andrei's test addresses. Never turn sending on with real BAN members in the database.
+- Don't send real emails or messages to anyone yourself. The app writes every email to the `outbox` table and sends it only when `SEND_EMAILS` is on (docs/PRD.md, R22): locally to Mailpit, on the demo only to the team's test addresses. Never turn sending on with real BAN members in the database.
 
 ## Git
 
@@ -41,7 +41,7 @@ Rules for every agent working in this repo: Claude Code, Grok Build, Grok Bot, C
 - **Requirements and decisions are written once.** A requirement lives only in docs/PRD.md and a decision only in docs/ADR.md; elsewhere, point to them by number (R22, ADR-013). Before adding, changing or removing one, search both files for the same subject and resolve any conflict or duplicate in the same pull request.
 - Follow the visual design of docs/ADR.md, ADR-027: the board mock-up, in plain CSS. No styling library or UI kit without asking in the pull request first.
 - Don't contact anyone, sign up for any service, or create accounts on anyone's behalf. If something needs an account, a key or a person, write it in the pull request.
-- **The online demo** (since D) holds synthetic people and Andrei's test addresses only: never a real BAN member's data. Creating projects inside the accounts Andrei connected, when a milestone asks for it, is not creating an account. Its secrets live in Vercel's and Supabase's settings, never in the repo, a pull request or a chat.
+- **The online demo** (since D) holds synthetic people and the team's test addresses only: never a real BAN member's data. Creating projects inside the accounts Andrei connected, when a milestone asks for it, is not creating an account. Its secrets live in Vercel's and Supabase's settings, never in the repo, a pull request or a chat.
 - Code, comments, commits and docs are in English.
 - **Database changes go in a new migration.** Never edit a migration that is already merged; fix it with a new one.
 - **No apostrophes in SQL comments** (migrations and seed): write "the BAN files", not "BAN's files". The Supabase CLI (3.5.0) then splits the file into statements wrongly, and `supabase start` or `npm run db:reset` fails on the first statement with a misleading "already exists" error. Apostrophes inside SQL strings, escaped as `''`, are fine.
