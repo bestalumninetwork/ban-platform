@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  normaliseEmail,
   parseLocalGroups,
   personalEmailError,
   validateApplication,
@@ -41,6 +42,26 @@ describe("WhatsApp numbers", () => {
     expect(normaliseWhatsApp("600 000 001")).toBeNull();
     expect(normaliseWhatsApp("34600000001")).toBeNull();
     expect(normaliseWhatsApp("not a phone")).toBeNull();
+  });
+});
+
+describe("email addresses", () => {
+  it("keeps ordinary addresses, in lower case", () => {
+    expect(normaliseEmail(" Synthetic.O'Person+tag@mail.example.com ")).toBe("synthetic.o'person+tag@mail.example.com");
+  });
+
+  it("refuses an address that a mail server would read as two, or as another", () => {
+    for (const address of [
+      "one,two@example.com",
+      "one;two@example.com",
+      "one@example.com,two",
+      "one<two@example.com>",
+      "group:two@example.com",
+      '"one"@example.com',
+      "one(two)@example.com",
+    ]) {
+      expect(normaliseEmail(address)).toBeNull();
+    }
   });
 });
 
