@@ -68,7 +68,7 @@ The end-to-end tests check each gap below that names a manual case (MT-xx), but 
 
 ## Manual cases
 
-The demo holds synthetic people and the team's test addresses only (AGENTS.md). Until Andrei decides whether testers may use their own address, use the test addresses he gives you: each case that applies needs a new one, and the emails (sign-in links included) arrive in his test inbox, so he forwards them. He also makes your admin address an admin. Some cases use people from earlier ones, as each case says. The end-to-end tests make their own people instead: MT-06, MT-07, MT-10 and MT-11 start from a member added by an admin, and MT-04 pays by the Stripe API with a test card after opening the real Checkout page. Without a Stripe test key (`STRIPE_TEST_SECRET_KEY` in Actions) the payment part of MT-04 is skipped, so a pass then doesn't cover the payment.
+The demo holds synthetic people and the team's test addresses only (AGENTS.md). Use the test addresses Andrei gives you, never your own: each case that applies needs a new one, and the emails (sign-in links included) arrive in his test inbox, so he forwards them. He also makes your admin address an admin. Some cases use people from earlier ones, as each case says. The end-to-end tests make their own people instead: MT-06, MT-07, MT-10 and MT-11 start from a member added by an admin, and MT-04 pays by the Stripe API with a test card after opening the real Checkout page. Without a Stripe test key (`STRIPE_TEST_SECRET_KEY` in Actions) the payment part of MT-04 is skipped, so a pass then doesn't cover the payment.
 
 | ID | Steps | Expected | End-to-end test |
 |---|---|---|---|

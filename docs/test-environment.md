@@ -65,7 +65,7 @@ export DEPLOY_AS=ban-deploy@$PROJECT.iam.gserviceaccount.com
 
 **5. The four secrets**, each made for the test site, so that it can be revoked without touching the demo:
 
-- **Supabase:** a new secret key named `test-site` in the demo's project (Project settings, API keys).
+- **Supabase:** a new secret key named `test_site` in the demo's project (Project settings, API keys).
 - **Mail:** a new app password for the test mailbox. An app password opens the whole mailbox, so it must be one used only for tests.
 - **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail.
 
@@ -135,7 +135,8 @@ Add the two printed lines in GitHub: Settings, Secrets and variables, Actions, *
 
 1. Set `TEST_SITE_EMAILS` to the same list in Vercel and redeploy. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email on the demo either.
 2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
-3. Remove the people who tested the demo with their own address: `npx supabase db reset --linked` empties the database and loads the synthetic seed again. It can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
+3. Remove the people who tested the demo with their own address. From an up-to-date `main`, `npx supabase db reset --remote=<the demo's project ref>` empties the database and loads the synthetic seed again. Check the ref first: it can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
+4. Remove the same people from the Stripe sandbox: delete its customers, which also ends their test subscriptions. Their paid invoices keep the email address, and [only deleting the sandbox](https://docs.stripe.com/privacy/deletion-requests) removes those. So if anyone paid with their own address, make a new sandbox instead (`npm run stripe:setup`, then the webhooks of [deploy.md](deploy.md), "Stripe"), give its keys to the demo and the test site, and delete the old one.
 
 Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
 
