@@ -39,11 +39,11 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-029 | The application form is limited in the database, with no outside service | Accepted | R47 |
 | ADR-019 | Event images in Supabase Storage | Proposed | R34 |
 | ADR-020 | Privacy enforced in the database | Proposed | R37, R38 |
-| ADR-021 | Hosting and backups for production | Proposed | go-live |
+| ADR-021 | Hosting and backups for production | Proposed | go-live, R58 |
 | ADR-023 | A daily database job deletes what is kept too long | Proposed | R41 |
 | ADR-031 | Google accounts and groups managed by a limited service account | Proposed | R48, R49 |
-| ADR-032 | Supabase stays for the database and sign-in; everything else on Google | Proposed | go-live, R48, R54, R55, R57 |
-| ADR-033 | The test environment is a second copy on free plans | Proposed | R57 |
+| ADR-032 | Supabase stays for the database and sign-in; everything else on Google | Accepted for the test environment | go-live, R48, R54, R55, R57 |
+| ADR-033 | The test environment is a second copy on free plans | Accepted | R57 |
 | ADR-034 | Marco can merge and ask for end-to-end tests | Accepted; the approval of sensitive changes superseded by ADR-035 | all |
 | ADR-035 | Until go-live, sensitive changes are announced, not held for approval | Accepted | all |
 
@@ -226,7 +226,8 @@ Proposed, 2026-12-18. For R37, R38.
 ### ADR-021. Hosting and backups for production
 
 Proposed to the board, 2026-12-09. Options and costs: [go-live-decisions.md](go-live-decisions.md), questions 3 and 4.
-- **Proposal:** free hosting on Google Cloud Run in BAN's Google Workspace at members.bestalumni.net (the steps are in [deploy.md](deploy.md), "Going live"), Supabase's free plan and a nightly copy of the data on BAN's Google Drive; the paid database (about €280 a year) is the fallback. The code runs on either by configuration only.
+- **Proposal:** free hosting on Google Cloud Run in BAN's Google Workspace at members.bestalumni.net (the steps are in [deploy.md](deploy.md), "Going live"), Supabase's free plan and a nightly copy of the data on BAN's Google Drive (R58); the paid database (about €280 a year) is the fallback. The code runs on either by configuration only.
+- **Still to settle before the backup (R58) is built:** what runs the nightly copy and where its database password lives. This repo is public, so a copy never becomes a GitHub Actions artifact, not even an encrypted one. GitHub also turns scheduled workflows off after 60 days without a commit (ADR-022), so a job there could stop silently.
 - **Update, 2026-12-23:** ADR-032 (proposed) keeps the free database only until real data goes in, then Supabase Pro.
 - **Risk of the free database:** it pauses after 7 days without activity until someone restores it; the demo did (2026-12-18). Production on Free needs a small daily job that keeps it active, or the paid plan.
 
@@ -248,11 +249,11 @@ Proposed, 2026-12-22. For R48, R49. If accepted, it supersedes the mailing-list 
 
 ### ADR-032. Supabase stays for the database and sign-in; everything else on Google
 
-Proposed, 2026-12-23, after the stakeholders' call. For go-live, R48, R54, R55, R57. If accepted, it replaces the free-database part of ADR-021; the hosting part (Cloud Run) stays.
+Proposed, 2026-12-23, after the stakeholders' call; accepted for the test environment, 2026-12-27, with R57. The live platform and its costs wait for the board. For go-live, R48, R54, R55, R57. If accepted, it replaces the free-database part of ADR-021; the hosting part (Cloud Run) stays.
 - **Why decide now:** whatever runs at go-live holds real members and payments afterwards, and every page built until then adds to what a later move rewrites. A move after go-live also means moving live data and payments. So the choice is made before go-live, not revisited after it.
 - **Options:** (a) all on Google: Cloud Run, Cloud SQL and Google's sign-in service; (b) Cloud Run for hosting, Supabase for the database and sign-in, Google Workspace for accounts, email, Drive and groups.
 - **Proposal:** (b). The live database stays on Supabase's free plan until real data goes in, then moves to the Pro plan; the upgrade takes minutes and changes no code. The test environment is a free Supabase project (ADR-033).
-- **What Pro buys:** daily backups kept 7 days, no pausing after 7 days without use, and support. Free with our own nightly backup and a keep-awake job (ADR-021, ADR-022) also works at this size; the risk is that those homemade parts fail without anyone noticing while real data depends on them. The BAN treasurer chooses.
+- **What Pro buys:** daily backups kept 7 days, no pausing after 7 days without use, and support. Our own nightly copy is made either way (R58). Free with only that copy and a keep-awake job (ADR-021, ADR-022) also works at this size; the risk is that those homemade parts fail without anyone noticing while real data depends on them. The BAN treasurer chooses.
 - **Why not (a):** the smallest Cloud SQL databases for live and test cost about $225 a year together, about $75 less than Supabase Pro with a free test project, but rewrite the sign-in (ADR-013, ADR-028) and the access rules, which use Supabase's sign-in in the database (ADR-008): the most security-sensitive code, before go-live. Google's sign-in service has no emailed code, which ADR-028 chose because email scanners open links. Sign in with Google (R55) works through Supabase, so it is no reason to move.
 - **Uptime:** neither has an uptime guarantee at these prices. Supabase's comes only with its Enterprise plan; Google's starts with a dedicated machine, about $725 a year for live with the smallest test database.
 - **Costs, per year before tax, at about 130 members paying €10** (list prices checked on 2026-12-27: [Supabase](https://supabase.com/pricing.md), [Cloud SQL](https://cloud.google.com/sql/pricing), [Cloud Run](https://cloud.google.com/run/pricing), [load balancing](https://cloud.google.com/load-balancing/pricing), [Stripe](https://stripe.com/en-es/pricing)):
@@ -274,12 +275,15 @@ Proposed, 2026-12-23, after the stakeholders' call. For go-live, R48, R54, R55, 
 
 ### ADR-033. The test environment is a second copy on free plans
 
-Proposed, 2026-12-23. For R57.
-- **Proposal:** a second Cloud Run service at its own address, for example test.members.bestalumni.net, built from `main`, with its own free Supabase project, BAN's Stripe test keys, the synthetic seed, and `SEND_EMAILS` limited to Mailpit or the team's test addresses. The live service is updated only after a change has been tried there.
+Proposed, 2026-12-23; accepted, 2026-12-27, with R57. The setup is in [test-environment.md](test-environment.md).
+- **Decision:** a second Cloud Run service at its own address, for example test.members.bestalumni.net, built from `main`, with its own free Supabase project, BAN's Stripe test keys, the synthetic seed, and `SEND_EMAILS` limited to Mailpit or the team's test addresses. The live service is updated only after a change has been tried there.
 - **The free project pauses** after 7 days without use. It is restored before a test round, or kept awake as the demo is (ADR-022).
 - **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used. Until then the demo stays as it is.
 - **Real data never goes in.** The test with real data is a rehearsal on the live platform before it opens (R57). That keeps one copy of the members' data to protect, not two.
-- **Trade-off:** €0 and no real data at risk, but the test copy can lag behind the live one in size, and a paused project costs a few minutes before testing.
+- **Only listed addresses get in:** the test site refuses an application from, and never emails, an address outside `TEST_SITE_EMAILS`, except the reserved domains of synthetic people. On the live site the setting says `live`; the container doesn't start without one of the two.
+- **One image for test and live:** the image is built without any of our settings or keys, which it gets when it starts; if one is missing, it doesn't start. Next.js puts keys of its own in each build, so the image store stays private. So the image tried on the test environment can go live unchanged.
+- **Deploys use no stored key:** Google trusts only the deploy workflow on this repository's `main` branch (workload identity).
+- **Trade-off:** €0, or cents for data sent to visitors, and no real data at risk, but the test copy can lag behind the live one in size, and a paused project costs a few minutes before testing.
 
 ### ADR-034. Marco can merge and ask for end-to-end tests
 
@@ -351,6 +355,7 @@ What is built today, for anyone changing it. The decisions above explain why.
 | `STRIPE_SECRET_KEY` | Stripe test secret key (`sk_test_…`, never `sk_live_`) | Yes | M3 |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret (`whsec_…`) | Yes | M3 |
 | `WHATSAPP_INVITE_URL` | The WhatsApp community invite link; a made-up one in the demo | Yes | M4 |
+| `TEST_SITE_EMAILS` | On the test environment, the addresses that may apply and get email, with commas (R57). `live` on the live site; empty locally. The demo gets the same list once it shares its database with the test environment | No | R57 |
 | `SEND_EMAILS` | `true` turns on real sending of outbox emails (R22); anything else keeps them in the outbox only | No | R22 |
 | `SMTP_HOST`, `SMTP_PORT` | The SMTP server: `127.0.0.1` and `54325` for Mailpit locally, `smtp.gmail.com` and `587` on the demo | No | R22 |
 | `SMTP_USER`, `SMTP_PASSWORD` | The SMTP login; empty for Mailpit. On the demo, the demo Gmail address and its app password | Yes (password) | R22 |

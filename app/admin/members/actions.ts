@@ -20,6 +20,7 @@ import { normaliseEmail } from "@/lib/application";
 import { requireAdminPage } from "@/lib/require-admin";
 import { createStripe, subscriptionClient } from "@/lib/stripe";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { mayUseAddress } from "@/lib/test-site";
 
 export async function setEndDateAction(formData: FormData) {
   await requireAdminPage();
@@ -108,6 +109,9 @@ export async function addMemberAction(formData: FormData) {
     note.trim().length === 0
   ) {
     redirect("/admin/members/new?error=add");
+  }
+  if (!mayUseAddress(email)) {
+    redirect("/admin/members/new?error=test_site");
   }
   let personId: string;
   try {

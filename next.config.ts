@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // The container image (Dockerfile, docs/ADR.md, ADR-032) needs only the files
+  // the server uses. Other builds stay as they are: `next start` doesn't
+  // support this output.
+  output: process.env.BUILD_CONTAINER === "1" ? "standalone" : undefined,
   // AGENTS.md holds this repo's rules. Next must not append its own.
   agentRules: false,
   experimental: {

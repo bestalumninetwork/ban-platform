@@ -1,3 +1,5 @@
+import { testSiteEmailError } from "@/lib/test-site";
+
 // Messages after a form on the member pages (R31), from ?saved= or ?error=.
 const savedText: Record<string, string> = {
   add: "The member is added. A welcome email is in the outbox.",
@@ -20,6 +22,7 @@ const errorText: Record<string, string> = {
   suspend_failed:
     "The member could not be suspended. If they had a Stripe renewal, it is already cancelled. Try again.",
   reactivate: "The member could not be reactivated.",
+  test_site: testSiteEmailError,
   tick: "The tick could not be saved.",
 };
 

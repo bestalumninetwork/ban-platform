@@ -6,6 +6,7 @@ import { loadProfile, type MemberProfile } from "@/lib/member-area";
 import { emailRemoval } from "@/lib/member-profile";
 import { addEmailRequestedMessage } from "@/lib/messages";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { testSiteEmailError } from "@/lib/test-site";
 import {
   addEmailAction,
   deleteAccountAction,
@@ -23,6 +24,7 @@ const errors: Record<string, string> = {
   last: "You need at least one email, so this one stays.",
   signed_in: "You are signed in with this email, so it stays. Sign in with another one to remove it.",
   add_email: "Something went wrong. Try again in a moment.",
+  add_email_test_site: testSiteEmailError,
   add_email_invalid: "Enter an email address, for example name@example.com.",
   add_email_too_many: "You asked for 5 links today. Try again tomorrow.",
   confirm: "Tick the box to confirm that you want to delete your account.",

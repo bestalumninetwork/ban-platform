@@ -1,9 +1,12 @@
-// Rules for the public application form (R1). The database checks the same
-// shape again in submit_application.
+// Rules for the public application form (R1). The database checks the shape
+// again in submit_application, but less strictly for email addresses.
 
-import { validateLocationBirthday, type LocationBirthday } from "./location-birthday";
+import { validateLocationBirthday, type LocationBirthday } from "./location-birthday.ts";
 
-const emailPattern = /^[^@\s]+@[^@\s]+$/;
+// Commas, semicolons, brackets and quotes would let one typed address reach
+// a mail server as two, or as a different one. Control and invisible
+// characters (\p{C}) would make two addresses look the same.
+const emailPattern = /^[^@\s\p{C},;:<>()[\]"\\]+@[^@\s\p{C},;:<>()[\]"\\]+$/u;
 const linkedInPattern = /^https:\/\/(www\.)?linkedin\.com\/in\/[^/\s]+\/?$/;
 const e164Pattern = /^\+[1-9]\d{7,14}$/;
 const privateAreaPattern = /^https?:\/\/\S+$/;
