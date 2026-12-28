@@ -147,7 +147,7 @@ In order, once the board has answered the questions in [go-live-decisions.md](go
 | 1 | Code: allow live Stripe keys (every Stripe call refuses keys that don't start with `sk_test_` today), with Andrei's OK to change the Stripe rule in AGENTS.md | Agent, Andrei |
 | 2 | Code: let the import write to BAN's real project (`--write` accepts only a local URL today) | Agent |
 | 3 | Code: link existing Stripe subscriptions to people and bring in past payments (to be specified after the testers' feedback) | Agent |
-| 4 | New Supabase project for BAN (Frankfurt): migrations pushed, **no seed**; sign-ups off; site and redirect URL on the final address; nightly encrypted backup to BAN's Google Drive set up; the Supabase organization owned by BAN's role account, its login in BAN's password manager, so the board can always reach the database (R42) | Workspace admin, Andrei |
+| 4 | New Supabase project for BAN (Frankfurt): migrations pushed, **no seed**; sign-ups off; site and redirect URL on the final address; nightly encrypted backup to BAN's Google Drive set up and a restore practised (docs/PRD.md, R58); the Supabase organization owned by BAN's role account, its login in BAN's password manager, so the board can always reach the database (R42) | Workspace admin, Andrei |
 | 5 | Google Cloud Run under BAN's Workspace: container and deploy workflow, secrets in Secret Manager, CPU always allocated so emails sent after the answer (sign-in links, outbox) still go out | Workspace admin, agent |
 | 6 | `members.bestalumni.net` pointed at Cloud Run; `NEXT_PUBLIC_SITE_URL` set to it | Whoever manages the DNS |
 | 7 | Email sender: a BAN Workspace mailbox, SPF, DKIM and DMARC checked; its SMTP settings on Cloud Run | Workspace admin |

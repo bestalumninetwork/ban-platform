@@ -28,7 +28,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R10 | Profile | Built | M4 | R7 | R26, R32, R33; R48, R54 (proposed) |
 | R11 | Mailing lists | Built | M4; home card, mock-up merge | R7 | R39, R49 (proposed) |
 | R12 | WhatsApp community | Built | M4; home card, mock-up merge | R7 | |
-| R13 | My data (GDPR) | Built | M4, M5 | R7 | R27, R32; R37, R41, R48, R49 (proposed); admin note dropped, 2026-12-18 |
+| R13 | My data (GDPR) | Built | M4, M5 | R7 | R27, R32; R37, R41, R48, R49 (proposed); admin note dropped, 2026-12-18; R58 (proposed) |
 | R14 | Yearly renewal | Built | M3 | R5 | R53 (proposed) |
 | R15 | Payment events are safe to repeat | Built | M3 | R5 | |
 | R16 | Dashboard | Built | M5; income, mock-up merge | R9 | R29; R34 (proposed) |
@@ -56,7 +56,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R38 | Members directory | Proposed | Phase 3 | R27, R37 | |
 | R39 | Interest groups | Proposed | Phase 3 | R37, R35 | |
 | R40 | Channels overview for admins | Proposed | Phase 3 | R30, R39 | |
-| R41 | Keep personal data only as long as needed | Proposed | Phase 1 | R13; the board agrees the periods | R48, R51 (proposed) |
+| R41 | Keep personal data only as long as needed | Proposed | Phase 1 | R13; the board agrees the periods | R48, R51 (proposed); R58 (proposed) |
 | R42 | Never without an admin | Built | Phase 1, PR 69 | R9, R21 | |
 | R43 | Payment failed: update your card | Built | Phase 1b | R5, R14 | |
 | R44 | Cash and waived payments | Built | Phase 1b | R6, R21 | |
@@ -73,6 +73,7 @@ Owner: BAN. Andrei Panainte built the platform; who leads, approves and merges i
 | R55 | Sign in with Google, with the BAN account | Proposed | From the call | R48, R9a | |
 | R56 | Only what is needed at sign-up | Proposed | From the call | R50, R52 | |
 | R57 | A test environment for acceptance testing | Agreed | From the call | a Google Cloud project with billing; BAN's Stripe test keys | |
+| R58 | A backup and a practised restore | Proposed | Go-live | R57; a place in BAN's Google Workspace for the copies | |
 
 
 ## The problem
@@ -467,6 +468,22 @@ From the call of the BAN IT team with the BAN president, BAN's first president (
   - The test with real data is a rehearsal on the live platform before it opens: the import (R23) with sending off (R22), checked by the board, then sending on.
   - Open: the call also asked for real data in the test copy if necessary. That needs its own decision: a second copy to protect, a GDPR purpose, and a change to AGENTS.md.
   - Done when: a change merged to `main` can be tried in the test environment before it reaches the live one; the live platform is updated only with a version already tried in the test environment; the test environment has no real person in it; a payment there reaches only Stripe test mode.
+
+- **R58. A backup and a practised restore** (Marco, 2026-12-27; before real data goes in). Changes R13 and R41: a deleted person stays in the copies for up to 30 more days. If the live database is lost or damaged, BAN gets its members and payments back from its own copy.
+  - **Every night** a copy of the live database is made automatically: everything the platform needs to run again, the sign-in accounts included.
+  - The copy is encrypted and kept in a place BAN owns, outside the database provider, so losing that account doesn't lose the copy too. How it is made is settled in ADR-021 before it is built.
+  - **Old copies are deleted** after 30 days, so someone who was deleted (R13, R41) is gone from the copies too by then.
+  - **A missed copy is noticed:** if the last good copy is more than 2 days old, the people who run the platform get an email. The alert doesn't depend on the job that makes the copies, so it also comes when that job stops.
+  - **The restore is practised** with synthetic people before real data goes in, and once a year after that, following written steps that someone other than their author can follow.
+  - **What a restore can lose:** everything since the last good copy, normally up to a day. Before members can sign in again, following the written steps:
+    - deletions made since the copy are done again. Each deletion is also noted outside the database, by internal ID and date only, and kept at least as long as the copies;
+    - card payments made since the copy are brought back from Stripe (ADR-012);
+    - an admin enters again the payments recorded by hand (R6, R44) and the suspensions (R19) made since the copy;
+    - applications and profile changes made since the copy are lost; the people concerned are asked to send them again.
+  - The test environment (R57) needs no backup: it is rebuilt from the seed.
+  - It uses only what is free. If the board later pays for the database (ADR-032), the provider's own daily backups come on top; they don't replace this copy.
+  - Open: is 30 days right, and may the last good copy be kept longer when newer ones fail, so that one is always left (BAN's GDPR person)? Which two people at BAN hold the key that opens the copies?
+  - Done when: a copy is made every night with nobody doing anything; it can't be read without the key; copies older than 30 days are gone; a missed copy sends the email; a restore from a copy into an empty database gives the same people, memberships and payments, and a member can sign in to it; in a practice restore, a person deleted after the copy is gone again and a test card payment made after it is back before sign-in opens; someone other than the author did it from the written steps.
 
 ### Later: needs an account, an API or a board decision
 

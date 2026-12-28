@@ -39,7 +39,7 @@ The decisions behind the platform, MVP and production. The stack, the environmen
 | ADR-029 | The application form is limited in the database, with no outside service | Accepted | R47 |
 | ADR-019 | Event images in Supabase Storage | Proposed | R34 |
 | ADR-020 | Privacy enforced in the database | Proposed | R37, R38 |
-| ADR-021 | Hosting and backups for production | Proposed | go-live |
+| ADR-021 | Hosting and backups for production | Proposed | go-live, R58 |
 | ADR-023 | A daily database job deletes what is kept too long | Proposed | R41 |
 | ADR-031 | Google accounts and groups managed by a limited service account | Proposed | R48, R49 |
 | ADR-032 | Supabase stays for the database and sign-in; everything else on Google | Accepted for the test environment | go-live, R48, R54, R55, R57 |
@@ -225,7 +225,8 @@ Proposed, 2026-12-18. For R37, R38.
 ### ADR-021. Hosting and backups for production
 
 Proposed to the board, 2026-12-09. Options and costs: [go-live-decisions.md](go-live-decisions.md), questions 3 and 4.
-- **Proposal:** free hosting on Google Cloud Run in BAN's Google Workspace at members.bestalumni.net (the steps are in [deploy.md](deploy.md), "Going live"), Supabase's free plan and a nightly copy of the data on BAN's Google Drive; the paid database (about €280 a year) is the fallback. The code runs on either by configuration only.
+- **Proposal:** free hosting on Google Cloud Run in BAN's Google Workspace at members.bestalumni.net (the steps are in [deploy.md](deploy.md), "Going live"), Supabase's free plan and a nightly copy of the data on BAN's Google Drive (R58); the paid database (about €280 a year) is the fallback. The code runs on either by configuration only.
+- **Still to settle before the backup (R58) is built:** what runs the nightly copy and where its database password lives. This repo is public, so a copy never becomes a GitHub Actions artifact, not even an encrypted one. GitHub also turns scheduled workflows off after 60 days without a commit (ADR-022), so a job there could stop silently.
 - **Update, 2026-12-23:** ADR-032 (proposed) keeps the free database only until real data goes in, then Supabase Pro.
 - **Risk of the free database:** it pauses after 7 days without activity until someone restores it; the demo did (2026-12-18). Production on Free needs a small daily job that keeps it active, or the paid plan.
 
@@ -251,7 +252,7 @@ Proposed, 2026-12-23, after the stakeholders' call; accepted for the test enviro
 - **Why decide now:** whatever runs at go-live holds real members and payments afterwards, and every page built until then adds to what a later move rewrites. A move after go-live also means moving live data and payments. So the choice is made before go-live, not revisited after it.
 - **Options:** (a) all on Google: Cloud Run, Cloud SQL and Google's sign-in service; (b) Cloud Run for hosting, Supabase for the database and sign-in, Google Workspace for accounts, email, Drive and groups.
 - **Proposal:** (b). The live database stays on Supabase's free plan until real data goes in, then moves to the Pro plan; the upgrade takes minutes and changes no code. The test environment is a free Supabase project (ADR-033).
-- **What Pro buys:** daily backups kept 7 days, no pausing after 7 days without use, and support. Free with our own nightly backup and a keep-awake job (ADR-021, ADR-022) also works at this size; the risk is that those homemade parts fail without anyone noticing while real data depends on them. The BAN treasurer chooses.
+- **What Pro buys:** daily backups kept 7 days, no pausing after 7 days without use, and support. Our own nightly copy is made either way (R58). Free with only that copy and a keep-awake job (ADR-021, ADR-022) also works at this size; the risk is that those homemade parts fail without anyone noticing while real data depends on them. The BAN treasurer chooses.
 - **Why not (a):** the smallest Cloud SQL databases for live and test cost about $225 a year together, about $75 less than Supabase Pro with a free test project, but rewrite the sign-in (ADR-013, ADR-028) and the access rules, which use Supabase's sign-in in the database (ADR-008): the most security-sensitive code, before go-live. Google's sign-in service has no emailed code, which ADR-028 chose because email scanners open links. Sign in with Google (R55) works through Supabase, so it is no reason to move.
 - **Uptime:** neither has an uptime guarantee at these prices. Supabase's comes only with its Enterprise plan; Google's starts with a dedicated machine, about $725 a year for live with the smallest test database.
 - **Costs, per year before tax, at about 130 members paying €10** (list prices checked on 2026-12-27: [Supabase](https://supabase.com/pricing.md), [Cloud SQL](https://cloud.google.com/sql/pricing), [Cloud Run](https://cloud.google.com/run/pricing), [load balancing](https://cloud.google.com/load-balancing/pricing), [Stripe](https://stripe.com/en-es/pricing)):
