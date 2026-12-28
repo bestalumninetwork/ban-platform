@@ -18,6 +18,12 @@ describe("missingSettings", () => {
     }
   });
 
+  it("needs no mail login for the local mail catcher", () => {
+    const local = { ...complete, SMTP_HOST: "127.0.0.1", SMTP_USER: "", SMTP_PASSWORD: "" };
+    expect(missingSettings(local)).toEqual([]);
+    expect(missingSettings({ ...local, SMTP_HOST: "smtp.example.com" })).toEqual(["SMTP_USER", "SMTP_PASSWORD"]);
+  });
+
   it("covers sign-in, payments and email", () => {
     expect(names).toEqual(
       expect.arrayContaining([

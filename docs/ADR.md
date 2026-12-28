@@ -278,6 +278,7 @@ Proposed, 2026-12-23; accepted, 2026-12-27, with R57. The setup is in [test-envi
 - **The free project pauses** after 7 days without use. It is restored before a test round, or kept awake as the demo is (ADR-022).
 - **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used. Until then the demo stays as it is.
 - **Real data never goes in.** The test with real data is a rehearsal on the live platform before it opens (R57). That keeps one copy of the members' data to protect, not two.
+- **Only listed addresses get in:** the test site refuses an application from, and never emails, an address outside `TEST_SITE_EMAILS`, except the reserved domains of synthetic people. On the live site the setting says `live`; the container doesn't start without one of the two.
 - **One image for test and live:** the image is built without any of our settings or keys, which it gets when it starts; if one is missing, it doesn't start. Next.js puts keys of its own in each build, so the image store stays private. So the image tried on the test environment can go live unchanged.
 - **Deploys use no stored key:** Google trusts only the deploy workflow on this repository's `main` branch (workload identity).
 - **Trade-off:** €0, or cents for data sent to visitors, and no real data at risk, but the test copy can lag behind the live one in size, and a paused project costs a few minutes before testing.
@@ -345,6 +346,7 @@ What is built today, for anyone changing it. The decisions above explain why.
 | `STRIPE_SECRET_KEY` | Stripe test secret key (`sk_test_…`, never `sk_live_`) | Yes | M3 |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret (`whsec_…`) | Yes | M3 |
 | `WHATSAPP_INVITE_URL` | The WhatsApp community invite link; a made-up one in the demo | Yes | M4 |
+| `TEST_SITE_EMAILS` | On the test environment, the addresses that may apply and get email, with commas (R57). `live` on the live site; empty locally. The demo gets the same list once it shares its database with the test environment | No | R57 |
 | `SEND_EMAILS` | `true` turns on real sending of outbox emails (R22); anything else keeps them in the outbox only | No | R22 |
 | `SMTP_HOST`, `SMTP_PORT` | The SMTP server: `127.0.0.1` and `54325` for Mailpit locally, `smtp.gmail.com` and `587` on the demo | No | R22 |
 | `SMTP_USER`, `SMTP_PASSWORD` | The SMTP login; empty for Mailpit. On the demo, the demo Gmail address and its app password | Yes (password) | R22 |

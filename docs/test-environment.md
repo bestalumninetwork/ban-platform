@@ -1,6 +1,6 @@
 # Test environment
 
-How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up yet, and not to be switched on before the site accepts only the team's test addresses:** today it would email, and take an application from, anyone who finds it, while R57 allows test addresses only. That is a separate change. No keys and no personal addresses belong in this file.
+How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up yet.** No keys and no personal addresses belong in this file.
 
 ## How it works
 
@@ -8,6 +8,7 @@ How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform
 
 - **No Google key exists in GitHub.** Google trusts this one workflow, on the `main` branch of this repository, directly (workload identity).
 - **The image holds none of our settings or keys.** They sit on the service and in Secret Manager, so the image tried here can later go live unchanged. If one is missing the new version doesn't start, its log names what is missing, and the old version stays up. Next.js puts keys of its own in each build, so the image store stays private.
+- **Only the team's test addresses can apply and get email.** They are in the setting `TEST_SITE_EMAILS`, never in this repo. The application form says it is a test site, and search engines are told not to list it. An admin can't add a member with another address either.
 - **Region:** Belgium (`europe-west1`), because Google's free domain mapping is not offered in Frankfurt.
 - **Migrations are still pushed by hand**, right after the merge ([deploy.md](deploy.md), "From then on").
 
@@ -74,7 +75,7 @@ for name in supabase-secret-key stripe-secret-key stripe-webhook-secret smtp-pas
 done; unset value
 ```
 
-**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets); they are the demo's ([deploy.md](deploy.md), "Vercel").
+**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `TEST_SITE_EMAILS`: a listed address also lets in its `+` variants, such as `name+pay@`.
 
 ```bash
 cat > settings.yaml <<EOF
@@ -83,6 +84,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "<publishable key>"
 NEXT_PUBLIC_SITE_URL: "https://ban-test-$NUMBER.$REGION.run.app"
 WHATSAPP_INVITE_URL: "https://example.com/ban-whatsapp-invite"
 SEND_EMAILS: "true"
+TEST_SITE_EMAILS: "<the test addresses, with commas>"
 SMTP_HOST: "smtp.gmail.com"
 SMTP_PORT: "587"
 SMTP_USER: "<test mailbox>"
@@ -121,7 +123,7 @@ echo "GCP_WORKLOAD_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPo
 
 Add the two printed lines in GitHub: Settings, Secrets and variables, Actions, **Variables**. They are not secret. Then start "Deploy to the test environment" by hand once, on `main`.
 
-**8. Take over from the demo.** The test environment uses the demo's Supabase project (ADR-033). Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
+**8. Close the demo's door, then take over from it.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database. Before anyone is told the new address, set `TEST_SITE_EMAILS` to the same list in Vercel and redeploy. Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
 
 ## Its own address
 
@@ -140,7 +142,7 @@ R57 is met when these pass; the results are written here.
 
 1. A change merged to `main` shows on the test environment, and the workflow is green.
 2. The [manual cases](test-cases.md#manual-cases) MT-01 to MT-04 pass on its address: sign-in and outbox emails arrive, and the payment shows in the Stripe sandbox only.
-3. The database holds the synthetic seed and the team's test addresses, and nobody else.
+3. An application from an address outside the list is refused, and the database holds the synthetic seed and the team's test addresses, and nobody else.
 4. The limit on applications (ADR-029) counts visitors apart: two forms sent from two networks give two different `client_hash` values. Check it again on BAN's own address.
 5. After a week, the billing report shows what it really costs.
 

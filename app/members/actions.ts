@@ -19,6 +19,7 @@ import { requireSiteUrl } from "@/lib/site";
 import { createStripe, subscriptionClient } from "@/lib/stripe";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { createSecretClient } from "@/lib/supabase-secret";
+import { mayUseAddress } from "@/lib/test-site";
 
 // Every action checks the session on the server first. The writes go
 // through the member_ database functions, which find the person from the
@@ -115,6 +116,9 @@ export async function removeEmailAction(formData: FormData) {
 // R33. The address waits until the link sent to it is opened.
 export async function addEmailAction(formData: FormData) {
   const session = await requireStates(["active"]);
+  if (!mayUseAddress(text(formData, "address"))) {
+    redirect(`${loginPath}?error=add_email_test_site`);
+  }
   let result: AddEmailRequest;
   try {
     result = await requestAddEmail({

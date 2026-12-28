@@ -140,7 +140,7 @@ Checkout showed the price as $11.30 in US dollars, while the price in Stripe is 
 
 ## Going live
 
-In order, once the board has answered the questions in [go-live-decisions.md](go-live-decisions.md). "Code" steps are pull requests; the others are done by people in the services' settings. No secret goes into the repo, a pull request or a chat.
+In order, once the board has answered the questions in [go-live-decisions.md](go-live-decisions.md). "Code" steps are pull requests; the others are done by people in the services' settings. No secret goes into the repo, a pull request or a chat. On the live service `TEST_SITE_EMAILS` is `live`: a list copied from the test environment would leave members without sign-in emails, so the smoke test uses an address that isn't on that list.
 
 | # | Step | Who |
 |---|---|---|

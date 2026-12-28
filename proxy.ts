@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isTestSite } from "./lib/test-site";
 
 // Refreshes the auth cookie. It does not decide who is an admin:
 // each admin page and action checks the role itself.
@@ -32,6 +33,10 @@ export async function proxy(request: NextRequest) {
   });
 
   await supabase.auth.getClaims();
+  // R57: search engines must not list the test site.
+  if (isTestSite()) {
+    supabaseResponse.headers.set("X-Robots-Tag", "noindex");
+  }
   return supabaseResponse;
 }
 
