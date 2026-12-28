@@ -4,8 +4,9 @@
 import { validateLocationBirthday, type LocationBirthday } from "./location-birthday.ts";
 
 // Commas, semicolons, brackets and quotes would let one typed address reach
-// a mail server as two, or as a different one.
-const emailPattern = /^[^@\s,;:<>()[\]"\\]+@[^@\s,;:<>()[\]"\\]+$/;
+// a mail server as two, or as a different one. Control and invisible
+// characters (\p{C}) would make two addresses look the same.
+const emailPattern = /^[^@\s\p{C},;:<>()[\]"\\]+@[^@\s\p{C},;:<>()[\]"\\]+$/u;
 const linkedInPattern = /^https:\/\/(www\.)?linkedin\.com\/in\/[^/\s]+\/?$/;
 const e164Pattern = /^\+[1-9]\d{7,14}$/;
 const privateAreaPattern = /^https?:\/\/\S+$/;
