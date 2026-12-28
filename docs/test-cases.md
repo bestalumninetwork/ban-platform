@@ -33,7 +33,7 @@ Which tests check each Built or Agreed requirement in [PRD.md](PRD.md), and the 
 | R20 | Active members CSV, audit row with count | `admin-members.test.ts`, `admin-export.test.ts`, `csv.test.ts` | MT-08 | Full |
 | R21 | Admin actions write audit rows | `m3.db.test.ts`, `m5-todo.db.test.ts`, `p1-member-pages.db.test.ts`, `m6-import.db.test.ts` | MT-10 | Partly |
 | R22 | Outbox, sending switch, synthetic never sent, texts as in emails.md | `outbox-send.test.ts`, `messages.test.ts`, `site.test.ts` | MT-01 | Partly |
-| R23 | Columns, mapping, refusals, report without personal data, local only, re-run | `member-import.test.ts`, `m6-import.db.test.ts` | | Full |
+| R23 | Columns, mapping, refusals, report without personal data, local only, re-run | `member-import.test.ts`, `import-members.test.ts`, `m6-import.db.test.ts` | | Full |
 | R26 | First name and surname stored, shown to admins and in the CSV exports, empty refused, admin correction | `application.test.ts`, `member-area.test.ts`, `m2.db.test.ts`, `p1-member-pages.db.test.ts`, `member-import.test.ts` | MT-01, MT-09 | Full |
 | R27 | Required, impossible date refused, 29 Feb kept, no year, in my-data, cleared on delete | `location-birthday.test.ts`, `m3.db.test.ts`, `m4-my-data.db.test.ts` | MT-01 | Full |
 | R28 | Add member refused without the tick, consent and audit rows | `p1-member-pages.db.test.ts` | MT-09 | Full |
