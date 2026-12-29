@@ -50,12 +50,13 @@ These variables are in the Production environment only, not Preview and not Deve
 - `STRIPE_WEBHOOK_SECRET`
 - `WHATSAPP_INVITE_URL` (since M4): a made-up link, `https://example.com/ban-whatsapp-invite`, never the real community invite.
 - Sending outbox emails ([PRD.md](PRD.md), R22), to be added by Andrei after the merge and the `db push`: `SEND_EMAILS` (`true`), `SMTP_HOST` (`smtp.gmail.com`), `SMTP_PORT` (`587`), `SMTP_USER` (the demo Gmail address), `SMTP_PASSWORD` (the same app password as in the Supabase Auth SMTP form) and `EMAIL_FROM` (`BAN members (test) <the demo Gmail address>`). A redeploy picks them up. Sign-in mail uses these same `SMTP_*` and `EMAIL_FROM` settings, and is not gated by `SEND_EMAILS`. Both share the Gmail limit of 30 emails an hour.
+- `TEST_SITE_EMAILS` (R57), to be added by Andrei: the only addresses that may apply and get email. Nothing warns when it is missing ([test-environment.md](test-environment.md#first-on-the-demo), "First, on the demo").
 
 Preview deployments are public too. They get no environment variables, so they cannot reach the database or Stripe. The webhook of the D branch's preview answered 500. Production, which has the variables, answers 400 ("Invalid signature") for the same unsigned call.
 
 ## Stripe
 
-- Account: BEST Alumni Network sandbox, test mode.
+- Account: a test sandbox in Andrei's own Stripe account (Andrei, 2026-12-29). It moves to a sandbox in BAN's account at the clean-up ([test-environment.md](test-environment.md#first-on-the-demo)).
 - The `ban_yearly` price was already there: product "BAN membership", €10, billed yearly.
 - Webhook endpoint: `https://ban-platform.vercel.app/api/stripe/webhook`.
 - Events: `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`, and since R43 `invoice.payment_failed`.
@@ -151,7 +152,7 @@ In order, once the board has answered the questions in [go-live-decisions.md](go
 | 5 | Google Cloud Run under BAN's Workspace: container and deploy workflow, secrets in Secret Manager, CPU always allocated so emails sent after the answer (sign-in links, outbox) still go out | Workspace admin, agent |
 | 6 | `members.bestalumni.net` pointed at Cloud Run; `NEXT_PUBLIC_SITE_URL` set to it | Whoever manages the DNS |
 | 7 | Email sender: a BAN Workspace mailbox, SPF, DKIM and DMARC checked; its SMTP settings on Cloud Run | Workspace admin |
-| 8 | The check before go-live: a named approver checks the platform as a whole and approves it in a pull request (AGENTS.md, "Git"). No live Stripe key and no real member before that; the list clean-up (step 10) needn't wait | Andrei |
+| 8 | The demo cleaned up first ([test-environment.md](test-environment.md#first-on-the-demo)). Then the check before go-live: a named approver checks the platform as a whole and approves it in a pull request (AGENTS.md, "Git"). No live Stripe key and no real member before that; the list clean-up (step 10) needn't wait | Andrei |
 | 9 | BAN's Stripe account in live mode: `npm run stripe:setup` with the live key (product, the €10 `ban_yearly` price in EUR, the Customer Portal); webhook `https://members.bestalumni.net/api/stripe/webhook` for `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed` and `customer.subscription.deleted`; live key and signing secret on Cloud Run | Stripe admin of the board |
 | 10 | Members list cleaned up: duplicate member numbers and emails, Active members whose end date has passed | Secretary, treasurer |
 | 11 | Import the real members (dry run first, then `--write`), then link their Stripe subscriptions and past payments; check the counts against the list; then `npm run admin:grant` for at least two board members (R42, "Admins" above) | Andrei |

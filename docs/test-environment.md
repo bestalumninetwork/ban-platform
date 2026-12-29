@@ -1,6 +1,6 @@
 # Test environment
 
-How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up yet.** No keys and no personal addresses belong in this file.
+How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only, with one exception on the demo for now. **Not set up on Google yet:** until BAN's Google Cloud billing is settled, the demo stands in for it ([below](#first-on-the-demo)). No keys and no personal addresses belong in this file.
 
 ## How it works
 
@@ -8,11 +8,35 @@ How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform
 
 - **No Google key exists in GitHub.** Google trusts this one workflow, on the `main` branch of this repository, directly (workload identity).
 - **The image holds none of our settings or keys.** They sit on the service and in Secret Manager, so the image tried here can later go live unchanged. If one is missing the new version doesn't start, its log names what is missing, and the old version stays up. Next.js puts keys of its own in each build, so the image store stays private.
-- **Only the team's test addresses can apply and get email.** They are in the setting `TEST_SITE_EMAILS`, never in this repo. They belong to a mailbox used only for tests, not to a tester: testers use its `+` variants and made-up names, so the database holds no real person. Reserved domains such as example.com can apply too, for synthetic people, and never get email. The application form says it is a test site, and search engines are told not to list it. An admin can't add a member with another address either.
+- **Only the team's test addresses can apply and get email.** They are in the setting `TEST_SITE_EMAILS`, never in this repo. They belong to a mailbox used only for tests, not to a tester (on the demo there is an [exception](#first-on-the-demo) until its clean-up): testers use its `+` variants and made-up names, so the database holds no real person. Reserved domains such as example.com can apply too, for synthetic people, and never get email. The application form says it is a test site, and search engines are told not to list it. An admin can't add a member with another address either.
 - **Region:** Belgium (`europe-west1`), because Google's free domain mapping is not offered in Frankfurt.
 - **Migrations are still pushed by hand**, right after the merge ([deploy.md](deploy.md), "From then on").
 
-## What it costs
+## First, on the demo
+
+The [demo](deploy.md) already gets every merge to `main`, has its own address and database, and takes only Stripe test payments, so it can stand in for the test environment for free. What it can't try is the hosting on Google itself: the container, its deploy and BAN's own address. Vercel's free plan is for non-commercial use, so it never becomes the live site.
+
+It is done by someone with access to the demo's Vercel, Supabase and Stripe, in two rounds.
+
+**Before testing starts:**
+
+1. Set `TEST_SITE_EMAILS` in Vercel, in Production, to the listed addresses with commas, and redeploy. A listed address also lets in its `+` variants, such as `name+pay@`. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email.
+2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
+
+The list holds the own addresses of a few members of the team (an exception, ADR-033). Ask each of them first. They use made-up names, phones and birthdays, and Stripe's test cards. If the database holds anyone from earlier who isn't in the list, also reset it now (point 5) and delete those people's customers in Stripe.
+
+**The clean-up, after testing:** by 31 March 2027 at the latest, and always before go-live and before step 5 of the setup on Google. Tell the testers first, because nobody can use the demo meanwhile. The order matters: the door closes before the database is emptied, or real addresses can come back.
+
+3. In BAN's Stripe account, set up a sandbox: `npm run stripe:setup` with its test key, then the webhook of [deploy.md](deploy.md), "Stripe".
+4. In Vercel, in Production, set `TEST_SITE_EMAILS` to addresses of a mailbox used only for tests, and put in the new Stripe key and webhook secret. Redeploy, then delete the older production deployments: they still have the old list and keys.
+5. From an up-to-date `main`, `npx supabase db reset --remote=<the demo's project ref>` empties the database and loads the synthetic seed again. Check the ref first: it can't be undone, and it removes the admins too.
+6. Add the admins again with test addresses ([deploy.md](deploy.md), "Admins").
+7. Delete the old sandbox in Andrei's Stripe account. Deleting only its customers isn't enough, because [paid invoices keep the email address](https://docs.stripe.com/privacy/deletion-requests). If it is the account's test mode and not a separate sandbox, check first how that can be cleared.
+8. Empty the sent mail of the demo's mailbox, bin included: it holds the testers' addresses.
+
+Checks 1 to 4 [below](#checks-before-it-counts-as-done) are run on the demo's address when testing starts, and again after the clean-up. Only the second time counts for R57.
+
+## What it costs on Google
 
 It is meant to stay within the free plans (ADR-032). Three things can still cost cents, on the card of BAN's billing account:
 
@@ -22,7 +46,7 @@ It is meant to stay within the free plans (ADR-032). Three things can still cost
 
 The [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) of step 2 pauses the service for the rest of the month when it is reached. It acts with a delay, so it can be passed by a little.
 
-## Setting it up, once
+## Setting it up on Google, once
 
 Done by an owner of the Google Cloud project, in [Cloud Shell](https://shell.cloud.google.com). Whoever sets the spend cap also needs to be an administrator of the billing account. Keys are pasted only where a step asks for them, never into a chat, a pull request or this file.
 
@@ -63,11 +87,11 @@ export RUN_AS=ban-test-run@$PROJECT.iam.gserviceaccount.com
 export DEPLOY_AS=ban-deploy@$PROJECT.iam.gserviceaccount.com
 ```
 
-**5. The four secrets**, each made for the test site, so that it can be revoked without touching the demo:
+**5. The four secrets.** First finish all of "First, on the demo", the clean-up included: from here on the new site uses the same database and Stripe sandbox. Each secret is made for the test site, so that it can be revoked without touching the demo:
 
 - **Supabase:** a new secret key named `test_site` in the demo's project (Project settings, API keys).
 - **Mail:** a new app password for the test mailbox. An app password opens the whole mailbox, so it must be one used only for tests.
-- **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail.
+- **Stripe:** the **same sandbox as the demo**, the one in BAN's account after the clean-up of "First, on the demo". It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail.
 
 In that sandbox, add a webhook endpoint for `https://ban-test-<project number>.europe-west1.run.app/api/stripe/webhook` with the events listed in [deploy.md](deploy.md), "Stripe". Then run this and paste each value when asked; it is not shown. The Stripe key must start with `sk_test_`.
 
@@ -81,7 +105,7 @@ for name in supabase-secret-key stripe-secret-key stripe-webhook-secret smtp-pas
 done; unset value
 ```
 
-**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `NEXT_PUBLIC_SITE_URL`, already filled in, and `TEST_SITE_EMAILS`: a listed address also lets in its `+` variants, such as `name+pay@`.
+**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `NEXT_PUBLIC_SITE_URL`, already filled in. `TEST_SITE_EMAILS` must be the same list as the demo's, because both sites write to the same database: a listed address also lets in its `+` variants, such as `name+pay@`.
 
 ```bash
 cat > settings.yaml <<EOF
@@ -131,31 +155,24 @@ echo "GCP_WORKLOAD_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPo
 
 Add the two printed lines in GitHub: Settings, Secrets and variables, Actions, **Variables**. They are not secret. Then start "Deploy to the test environment" by hand once, on `main`.
 
-**9. Close the demo's door, then take over from it.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database. Before anyone is told the new address, in this order:
-
-1. Set `TEST_SITE_EMAILS` to the same list in Vercel and redeploy. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email on the demo either.
-2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
-3. Remove the people who tested the demo with their own address. From an up-to-date `main`, `npx supabase db reset --remote=<the demo's project ref>` empties the database and loads the synthetic seed again. Check the ref first: it can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
-4. Remove the same people from the Stripe sandbox: delete its customers, which also ends their test subscriptions. Their paid invoices keep the email address, and [only deleting the sandbox](https://docs.stripe.com/privacy/deletion-requests) removes those. So if anyone paid with their own address, make a new sandbox instead (`npm run stripe:setup`, then the webhooks of [deploy.md](deploy.md), "Stripe"), give its keys to the demo and the test site, and delete the old one.
-
-Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
+**9. Take over from the demo.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database: that is why its clean-up comes before step 5. Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
 
 ## Its own address
 
 Until this is done, the free `run.app` address of step 6 works.
 
 1. The person who will create the mapping proves that BAN owns the domain: `gcloud domains verify bestalumni.net` opens Google Search Console, which gives a `TXT` record for `bestalumni.net`. Whoever manages the DNS adds it.
-2. The same person runs `gcloud beta run domain-mappings create --service ban-test --domain test.members.bestalumni.net --region europe-west1`. It prints the record to add: for a subdomain normally a `CNAME` named `test.members` to `ghs.googlehosted.com.`. Use what it prints.
+2. The same person runs `gcloud beta run domain-mappings create --service ban-test --domain test-members.bestalumni.net --region europe-west1`. It prints the record to add: for a subdomain normally a `CNAME` named `test-members` to `ghs.googlehosted.com.`. Use what it prints.
 3. If the domain has `CAA` records, they must allow `pki.goog` and `letsencrypt.org`.
-4. The certificate takes about 15 minutes, at most 24 hours. Then set `NEXT_PUBLIC_SITE_URL` to the new address (`gcloud run services update ban-test --region europe-west1 --update-env-vars NEXT_PUBLIC_SITE_URL=https://test.members.bestalumni.net`) and change the address of the Stripe webhook endpoint.
+4. The certificate takes about 15 minutes, at most 24 hours. Then set `NEXT_PUBLIC_SITE_URL` to the new address (`gcloud run services update ban-test --region europe-west1 --update-env-vars NEXT_PUBLIC_SITE_URL=https://test-members.bestalumni.net`) and change the address of the Stripe webhook endpoint.
 
 Google calls this mapping [not ready for production](https://docs.cloud.google.com/run/docs/mapping-custom-domains), so the live platform needs another way (ADR-032).
 
 ## Checks before it counts as done
 
-R57 is met when these pass; the results are written here.
+R57 is met when these pass; the results are written here. On the demo, checks 1 to 4 count, after its clean-up. When the site on Google starts, all five are run again there, because it is a new place with settings of its own.
 
-1. A change merged to `main` shows on the test environment, and the workflow is green.
+1. A change merged to `main` shows on the test environment, and the deploy succeeded: on the demo the production deployment in Vercel, on Google the workflow.
 2. The [manual cases](test-cases.md#manual-cases) MT-01 to MT-04 pass on its address: sign-in and outbox emails arrive, and the payment shows in the Stripe sandbox only.
 3. An application from an address outside the list is refused, and the database holds the synthetic seed and the team's test addresses, and nobody else.
 4. The limit on applications (ADR-029) counts visitors apart: two forms sent from two networks give two different `client_hash` values. Check it again on BAN's own address.

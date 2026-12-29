@@ -276,9 +276,11 @@ Proposed, 2026-12-23, after the stakeholders' call; accepted for the test enviro
 ### ADR-033. The test environment is a second copy on free plans
 
 Proposed, 2026-12-23; accepted, 2026-12-27, with R57. The setup is in [test-environment.md](test-environment.md).
-- **Decision:** a second Cloud Run service at its own address, for example test.members.bestalumni.net, built from `main`, with its own free Supabase project, BAN's Stripe test keys, the synthetic seed, and `SEND_EMAILS` limited to Mailpit or the team's test addresses. The live service is updated only after a change has been tried there.
+- **Decision:** a second Cloud Run service at its own address, for example test-members.bestalumni.net, built from `main`, with its own free Supabase project, BAN's Stripe test keys, the synthetic seed, and `SEND_EMAILS` limited to Mailpit or the team's test addresses. The live service is updated only after a change has been tried there.
 - **The free project pauses** after 7 days without use. It is restored before a test round, or kept awake as the demo is (ADR-022).
-- **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used. Until then the demo stays as it is.
+- **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used.
+- **Until then the demo stands in for it** (Marco, 2026-12-29), because BAN's Google Cloud billing isn't settled. It is limited to listed addresses in the same way. It can't try the hosting on Google, which is tested when the second service starts.
+- **An exception on the demo, until its clean-up** (Andrei, 2026-12-29): a few members of the team, each of whom has to say yes first, test with their own email address, and with a made-up name, phone and birthday. Nobody else's data goes in. By 31 March 2027 at the latest, and always before go-live and before the second service is set up, the database is emptied and the payments move from Andrei's own Stripe account to a sandbox in BAN's. R57 itself is unchanged: the demo only stands in, and no part of R57 counts as met until the clean-up.
 - **Real data never goes in.** The test with real data is a rehearsal on the live platform before it opens (R57). That keeps one copy of the members' data to protect, not two.
 - **Only listed addresses get in:** the test site refuses an application from, and never emails, an address outside `TEST_SITE_EMAILS`, except the reserved domains of synthetic people. On the live site the setting says `live`; the container doesn't start without one of the two.
 - **One image for test and live:** the image is built without any of our settings or keys, which it gets when it starts; if one is missing, it doesn't start. Next.js puts keys of its own in each build, so the image store stays private. So the image tried on the test environment can go live unchanged.
@@ -355,7 +357,7 @@ What is built today, for anyone changing it. The decisions above explain why.
 | `STRIPE_SECRET_KEY` | Stripe test secret key (`sk_test_…`, never `sk_live_`) | Yes | M3 |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret (`whsec_…`) | Yes | M3 |
 | `WHATSAPP_INVITE_URL` | The WhatsApp community invite link; a made-up one in the demo | Yes | M4 |
-| `TEST_SITE_EMAILS` | On the test environment, the addresses that may apply and get email, with commas (R57). `live` on the live site; empty locally. The demo gets the same list once it shares its database with the test environment | No | R57 |
+| `TEST_SITE_EMAILS` | On the test environment, the addresses that may apply and get email, with commas (R57). `live` on the live site; empty locally. The demo gets the list too, while it stands in for the test environment | No | R57 |
 | `SEND_EMAILS` | `true` turns on real sending of outbox emails (R22); anything else keeps them in the outbox only | No | R22 |
 | `SMTP_HOST`, `SMTP_PORT` | The SMTP server: `127.0.0.1` and `54325` for Mailpit locally, `smtp.gmail.com` and `587` on the demo | No | R22 |
 | `SMTP_USER`, `SMTP_PASSWORD` | The SMTP login; empty for Mailpit. On the demo, the demo Gmail address and its app password | Yes (password) | R22 |
