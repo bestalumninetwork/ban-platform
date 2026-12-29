@@ -276,7 +276,7 @@ Proposed, 2026-12-23, after the stakeholders' call; accepted for the test enviro
 ### ADR-033. The test environment is a second copy on free plans
 
 Proposed, 2026-12-23; accepted, 2026-12-27, with R57. The setup is in [test-environment.md](test-environment.md).
-- **Decision:** a second Cloud Run service at its own address, for example test.members.bestalumni.net, built from `main`, with its own free Supabase project, BAN's Stripe test keys, the synthetic seed, and `SEND_EMAILS` limited to Mailpit or the team's test addresses. The live service is updated only after a change has been tried there.
+- **Decision:** a second Cloud Run service at its own address, for example test-members.bestalumni.net, built from `main`, with its own free Supabase project, BAN's Stripe test keys, the synthetic seed, and `SEND_EMAILS` limited to Mailpit or the team's test addresses. The live service is updated only after a change has been tried there.
 - **The free project pauses** after 7 days without use. It is restored before a test round, or kept awake as the demo is (ADR-022).
 - **It replaces the online demo** (ADR-022, [deploy.md](deploy.md)) once it runs: it reuses the demo's free Supabase project, and Vercel is no longer used. Until then the demo stays as it is.
 - **Real data never goes in.** The test with real data is a rehearsal on the live platform before it opens (R57). That keeps one copy of the members' data to protect, not two.

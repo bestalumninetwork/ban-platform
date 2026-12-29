@@ -67,7 +67,7 @@ export DEPLOY_AS=ban-deploy@$PROJECT.iam.gserviceaccount.com
 
 - **Supabase:** a new secret key named `test_site` in the demo's project (Project settings, API keys).
 - **Mail:** a new app password for the test mailbox. An app password opens the whole mailbox, so it must be one used only for tests.
-- **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail.
+- **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail. If anyone paid on the demo with their own address, replace the sandbox first (step 9, point 4), or these keys are made twice.
 
 In that sandbox, add a webhook endpoint for `https://ban-test-<project number>.europe-west1.run.app/api/stripe/webhook` with the events listed in [deploy.md](deploy.md), "Stripe". Then run this and paste each value when asked; it is not shown. The Stripe key must start with `sk_test_`.
 
@@ -145,9 +145,9 @@ Once the checks below pass, disable the demo's webhook endpoint in the Stripe sa
 Until this is done, the free `run.app` address of step 6 works.
 
 1. The person who will create the mapping proves that BAN owns the domain: `gcloud domains verify bestalumni.net` opens Google Search Console, which gives a `TXT` record for `bestalumni.net`. Whoever manages the DNS adds it.
-2. The same person runs `gcloud beta run domain-mappings create --service ban-test --domain test.members.bestalumni.net --region europe-west1`. It prints the record to add: for a subdomain normally a `CNAME` named `test.members` to `ghs.googlehosted.com.`. Use what it prints.
+2. The same person runs `gcloud beta run domain-mappings create --service ban-test --domain test-members.bestalumni.net --region europe-west1`. It prints the record to add: for a subdomain normally a `CNAME` named `test-members` to `ghs.googlehosted.com.`. Use what it prints.
 3. If the domain has `CAA` records, they must allow `pki.goog` and `letsencrypt.org`.
-4. The certificate takes about 15 minutes, at most 24 hours. Then set `NEXT_PUBLIC_SITE_URL` to the new address (`gcloud run services update ban-test --region europe-west1 --update-env-vars NEXT_PUBLIC_SITE_URL=https://test.members.bestalumni.net`) and change the address of the Stripe webhook endpoint.
+4. The certificate takes about 15 minutes, at most 24 hours. Then set `NEXT_PUBLIC_SITE_URL` to the new address (`gcloud run services update ban-test --region europe-west1 --update-env-vars NEXT_PUBLIC_SITE_URL=https://test-members.bestalumni.net`) and change the address of the Stripe webhook endpoint.
 
 Google calls this mapping [not ready for production](https://docs.cloud.google.com/run/docs/mapping-custom-domains), so the live platform needs another way (ADR-032).
 
