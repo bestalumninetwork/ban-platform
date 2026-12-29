@@ -59,10 +59,13 @@ test("MT-08: admin menu, dashboard counts, members list and the CSV", async ({ a
     await expect(filters.getByRole("link").nth(index)).toHaveAttribute("aria-current", "page");
     await expect(admin.getByText(new RegExp(`^${count} (person|people)`))).toBeVisible();
   }
-  await filters.getByRole("link", { name: /^active/ }).click();
+  const active = filters.getByRole("link", { name: /^active/ });
+  await active.click();
+  // The search form sends the state of the list on screen: wait for the new one.
+  await expect(active).toHaveAttribute("aria-current", "page");
   await admin.getByLabel("Name or email").fill("example.com");
   await admin.getByRole("button", { name: "Show" }).click();
-  await expect(admin).toHaveURL(/state=active/);
+  await expect(admin).toHaveURL(/state=active&q=example\.com/);
   const kept = filters.locator('[aria-current="page"]');
   await expect(kept).toHaveAccessibleName(/^active/);
   const keptCount = Number(await kept.locator(".count").textContent());
