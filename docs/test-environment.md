@@ -1,6 +1,6 @@
 # Test environment
 
-How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up yet.** No keys and no personal addresses belong in this file.
+How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform where every change merged to `main` can be tried before it reaches the live one ([ADR-033](ADR.md#adr-033-the-test-environment-is-a-second-copy-on-free-plans)). It holds synthetic people only. **Not set up on Google yet:** until BAN's Google Cloud billing is settled, the demo is the test environment ([below](#first-on-the-demo)). No keys and no personal addresses belong in this file.
 
 ## How it works
 
@@ -12,7 +12,20 @@ How R57 ([PRD.md](PRD.md)) is set up on Google Cloud Run: a copy of the platform
 - **Region:** Belgium (`europe-west1`), because Google's free domain mapping is not offered in Frankfurt.
 - **Migrations are still pushed by hand**, right after the merge ([deploy.md](deploy.md), "From then on").
 
-## What it costs
+## First, on the demo
+
+The [demo](deploy.md) already gets every merge to `main`, has its own address and database, and takes only Stripe test payments, so it can be the test environment for free. What it can't try is the hosting on Google itself: the container, its deploy and BAN's own address. Vercel's free plan is for non-commercial use, so it never becomes the live site.
+
+It is done once, by someone with access to the demo's Vercel, Supabase and Stripe sandbox. First check that nothing in the database is worth keeping. Then, in this order:
+
+1. Set `TEST_SITE_EMAILS` in Vercel, in Production, to the test addresses with commas, and redeploy. A listed address also lets in its `+` variants, such as `name+pay@`. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email.
+2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
+3. Remove the people who tested the demo with their own address. From an up-to-date `main`, `npx supabase db reset --remote=<the demo's project ref>` empties the database and loads the synthetic seed again. Check the ref first: it can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
+4. Remove the same people from the Stripe sandbox: delete its customers, which also ends their test subscriptions. Their paid invoices keep the email address, and [only deleting the sandbox](https://docs.stripe.com/privacy/deletion-requests) removes those. So if anyone paid with their own address, make a new sandbox instead (`npm run stripe:setup`, then the webhooks of [deploy.md](deploy.md), "Stripe"), give its keys to the demo, and delete the old one.
+
+Then run checks 1 to 4 [below](#checks-before-it-counts-as-done) on the demo's address.
+
+## What it costs on Google
 
 It is meant to stay within the free plans (ADR-032). Three things can still cost cents, on the card of BAN's billing account:
 
@@ -22,7 +35,7 @@ It is meant to stay within the free plans (ADR-032). Three things can still cost
 
 The [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) of step 2 pauses the service for the rest of the month when it is reached. It acts with a delay, so it can be passed by a little.
 
-## Setting it up, once
+## Setting it up on Google, once
 
 Done by an owner of the Google Cloud project, in [Cloud Shell](https://shell.cloud.google.com). Whoever sets the spend cap also needs to be an administrator of the billing account. Keys are pasted only where a step asks for them, never into a chat, a pull request or this file.
 
@@ -67,7 +80,7 @@ export DEPLOY_AS=ban-deploy@$PROJECT.iam.gserviceaccount.com
 
 - **Supabase:** a new secret key named `test_site` in the demo's project (Project settings, API keys).
 - **Mail:** a new app password for the test mailbox. An app password opens the whole mailbox, so it must be one used only for tests.
-- **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail. If anyone paid on the demo with their own address, replace the sandbox first (step 9, point 4), or these keys are made twice.
+- **Stripe:** the **same sandbox as the demo**, "BEST Alumni Network sandbox" ([deploy.md](deploy.md), "Stripe"). It holds the price and the Customer Portal settings, and the customers that the shared database points to. With another sandbox, payments fail. If anyone paid on the demo with their own address, replace the sandbox first ("First, on the demo", point 4), or these keys are made twice.
 
 In that sandbox, add a webhook endpoint for `https://ban-test-<project number>.europe-west1.run.app/api/stripe/webhook` with the events listed in [deploy.md](deploy.md), "Stripe". Then run this and paste each value when asked; it is not shown. The Stripe key must start with `sk_test_`.
 
@@ -131,14 +144,7 @@ echo "GCP_WORKLOAD_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPo
 
 Add the two printed lines in GitHub: Settings, Secrets and variables, Actions, **Variables**. They are not secret. Then start "Deploy to the test environment" by hand once, on `main`.
 
-**9. Close the demo's door, then take over from it.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database. Before anyone is told the new address, in this order:
-
-1. Set `TEST_SITE_EMAILS` to the same list in Vercel and redeploy. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email on the demo either.
-2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
-3. Remove the people who tested the demo with their own address. From an up-to-date `main`, `npx supabase db reset --remote=<the demo's project ref>` empties the database and loads the synthetic seed again. Check the ref first: it can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
-4. Remove the same people from the Stripe sandbox: delete its customers, which also ends their test subscriptions. Their paid invoices keep the email address, and [only deleting the sandbox](https://docs.stripe.com/privacy/deletion-requests) removes those. So if anyone paid with their own address, make a new sandbox instead (`npm run stripe:setup`, then the webhooks of [deploy.md](deploy.md), "Stripe"), give its keys to the demo and the test site, and delete the old one.
-
-Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
+**9. Take over from the demo.** The test environment uses the demo's Supabase project (ADR-033), so anyone who can apply on the demo lands in the same database: do "First, on the demo" before this if it isn't done yet. Once the checks below pass, disable the demo's webhook endpoint in the Stripe sandbox, so each payment is handled once. The keep-awake job (ADR-022) goes on as it is.
 
 ## Its own address
 
