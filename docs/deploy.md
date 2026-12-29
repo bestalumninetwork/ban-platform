@@ -50,6 +50,7 @@ These variables are in the Production environment only, not Preview and not Deve
 - `STRIPE_WEBHOOK_SECRET`
 - `WHATSAPP_INVITE_URL` (since M4): a made-up link, `https://example.com/ban-whatsapp-invite`, never the real community invite.
 - Sending outbox emails ([PRD.md](PRD.md), R22), to be added by Andrei after the merge and the `db push`: `SEND_EMAILS` (`true`), `SMTP_HOST` (`smtp.gmail.com`), `SMTP_PORT` (`587`), `SMTP_USER` (the demo Gmail address), `SMTP_PASSWORD` (the same app password as in the Supabase Auth SMTP form) and `EMAIL_FROM` (`BAN members (test) <the demo Gmail address>`). A redeploy picks them up. Sign-in mail uses these same `SMTP_*` and `EMAIL_FROM` settings, and is not gated by `SEND_EMAILS`. Both share the Gmail limit of 30 emails an hour.
+- `TEST_SITE_EMAILS` (R57), to be added by Andrei: the only addresses that may apply and get email. Nothing warns when it is missing ([test-environment.md](test-environment.md#first-on-the-demo), "First, on the demo").
 
 Preview deployments are public too. They get no environment variables, so they cannot reach the database or Stripe. The webhook of the D branch's preview answered 500. Production, which has the variables, answers 400 ("Invalid signature") for the same unsigned call.
 

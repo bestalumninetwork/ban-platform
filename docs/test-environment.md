@@ -21,7 +21,7 @@ It is done once, by someone with access to the demo's Vercel, Supabase and Strip
 1. Set `TEST_SITE_EMAILS` in Vercel, in Production, to the test addresses with commas, and redeploy. A listed address also lets in its `+` variants, such as `name+pay@`. Vercel doesn't warn when it is missing, so open `/apply` on the demo and check that it says "This is a test site". From then on, an address outside the list gets no sign-in email.
 2. In Vercel, delete the older production deployments. Each keeps its own address and the settings it was made with, so it would still take anyone's application.
 3. Remove the people who tested the demo with their own address. From an up-to-date `main`, `npx supabase db reset --remote=<the demo's project ref>` empties the database and loads the synthetic seed again. Check the ref first: it can't be undone, and it removes the admins too: add them again with test addresses ([deploy.md](deploy.md), "Admins").
-4. Remove the same people from the Stripe sandbox: delete its customers, which also ends their test subscriptions. Their paid invoices keep the email address, and [only deleting the sandbox](https://docs.stripe.com/privacy/deletion-requests) removes those. So if anyone paid with their own address, make a new sandbox instead (`npm run stripe:setup`, then the webhooks of [deploy.md](deploy.md), "Stripe"), give its keys to the demo, and delete the old one.
+4. Remove the same people from the Stripe sandbox: delete its customers, which also ends their test subscriptions. Their paid invoices keep the email address, and [only deleting the sandbox](https://docs.stripe.com/privacy/deletion-requests) removes those. So if anyone paid with their own address, make a new sandbox instead (`npm run stripe:setup`, then the webhooks of [deploy.md](deploy.md), "Stripe"), give its keys to the demo in Vercel, redeploy, and delete the old one.
 
 Then run checks 1 to 4 [below](#checks-before-it-counts-as-done) on the demo's address.
 
@@ -94,7 +94,7 @@ for name in supabase-secret-key stripe-secret-key stripe-webhook-secret smtp-pas
 done; unset value
 ```
 
-**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `NEXT_PUBLIC_SITE_URL`, already filled in, and `TEST_SITE_EMAILS`: a listed address also lets in its `+` variants, such as `name+pay@`.
+**6. The service**, started with Google's sample page until the first deploy. Replace each `<...>` value, brackets included (in `EMAIL_FROM` keep the brackets). They are the demo's ([deploy.md](deploy.md), "Vercel"), except `NEXT_PUBLIC_SITE_URL`, already filled in. `TEST_SITE_EMAILS` must be the same list as the demo's, because both sites write to the same database: a listed address also lets in its `+` variants, such as `name+pay@`.
 
 ```bash
 cat > settings.yaml <<EOF
@@ -159,9 +159,9 @@ Google calls this mapping [not ready for production](https://docs.cloud.google.c
 
 ## Checks before it counts as done
 
-R57 is met when these pass; the results are written here.
+R57 is met when these pass; the results are written here. On the demo, checks 1 to 4 count. When the site on Google starts, all five are run again there, because it is a new place with settings of its own.
 
-1. A change merged to `main` shows on the test environment, and the workflow is green.
+1. A change merged to `main` shows on the test environment, and the deploy succeeded: on the demo the production deployment in Vercel, on Google the workflow.
 2. The [manual cases](test-cases.md#manual-cases) MT-01 to MT-04 pass on its address: sign-in and outbox emails arrive, and the payment shows in the Stripe sandbox only.
 3. An application from an address outside the list is refused, and the database holds the synthetic seed and the team's test addresses, and nobody else.
 4. The limit on applications (ADR-029) counts visitors apart: two forms sent from two networks give two different `client_hash` values. Check it again on BAN's own address.
