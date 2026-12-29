@@ -65,7 +65,7 @@ test("MT-08: admin menu, dashboard counts, members list and the CSV", async ({ a
   await expect(active).toHaveAttribute("aria-current", "page");
   await admin.getByLabel("Name or email").fill("example.com");
   await admin.getByRole("button", { name: "Show" }).click();
-  await expect(admin).toHaveURL(/state=active/);
+  await expect(admin).toHaveURL(/state=active&q=example\.com/);
   const kept = filters.locator('[aria-current="page"]');
   await expect(kept).toHaveAccessibleName(/^active/);
   const keptCount = Number(await kept.locator(".count").textContent());
